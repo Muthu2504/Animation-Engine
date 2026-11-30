@@ -5,3 +5,4 @@ out/
 # local-only
 .npm-cache/
 .claude/settings.local.json
+x-inspiration-redesign/
