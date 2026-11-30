@@ -1,0 +1,283 @@
+{
+  "about": "Shapes the flowchart can draw. Pick a kind per node from use; leave kind empty for automatic (first = start, 2+ links = decision, no links = end, else process).",
+  "item": {
+    "title": "node text (<= 28 chars)",
+    "detail": "next node: \"3\" or \"yes:3 no:5\"; empty = end",
+    "kind": "one of the kinds below (optional)",
+    "note": "what the narrator says at this node (<= 90 chars, optional)",
+    "place": "optional step,lane e.g. \"3,-1\""
+  },
+  "flow": "ltr | rtl | ttb | btt",
+  "shapes": [
+    {
+      "kind": "start",
+      "label": "Start",
+      "group": "basic",
+      "use": "Where the flow begins (terminator)"
+    },
+    {
+      "kind": "end",
+      "label": "End",
+      "group": "basic",
+      "use": "Where a route finishes (terminator)"
+    },
+    {
+      "kind": "process",
+      "label": "process",
+      "group": "basic",
+      "use": "A step that does something"
+    },
+    {
+      "kind": "decision",
+      "label": "decision",
+      "group": "basic",
+      "use": "A yes / no question; each branch is a link"
+    },
+    {
+      "kind": "io",
+      "label": "Input / output",
+      "group": "basic",
+      "use": "Data going in or out: a form, a screen, a file"
+    },
+    {
+      "kind": "sub",
+      "label": "Subprocess",
+      "group": "basic",
+      "use": "A step that is its own flowchart (predefined process)"
+    },
+    {
+      "kind": "doc",
+      "label": "Document",
+      "group": "basic",
+      "use": "A report, letter, invoice or PDF"
+    },
+    {
+      "kind": "docs",
+      "label": "Documents",
+      "group": "basic",
+      "use": "Several documents (batch of reports, many files)"
+    },
+    {
+      "kind": "manual-input",
+      "label": "Manual input",
+      "group": "basic",
+      "use": "Someone types or enters data by hand"
+    },
+    {
+      "kind": "manual-op",
+      "label": "Manual step",
+      "group": "basic",
+      "use": "A step done by a person, not the system"
+    },
+    {
+      "kind": "prep",
+      "label": "Preparation",
+      "group": "basic",
+      "use": "Setting up before the main work (initialise, configure)"
+    },
+    {
+      "kind": "wait",
+      "label": "Delay",
+      "group": "basic",
+      "use": "Waiting: a timeout, a pause, a scheduled gap"
+    },
+    {
+      "kind": "stored",
+      "label": "Stored data",
+      "group": "basic",
+      "use": "Data kept somewhere, the medium does not matter"
+    },
+    {
+      "kind": "database",
+      "label": "Database",
+      "group": "basic",
+      "use": "Reads or writes to a database"
+    },
+    {
+      "kind": "internal",
+      "label": "Internal storage",
+      "group": "basic",
+      "use": "Data held in memory while the program runs"
+    },
+    {
+      "kind": "display",
+      "label": "Display",
+      "group": "basic",
+      "use": "Information shown to the user on a screen"
+    },
+    {
+      "kind": "merge",
+      "label": "Merge",
+      "group": "basic",
+      "use": "Several routes join into one"
+    },
+    {
+      "kind": "extract",
+      "label": "Extract",
+      "group": "basic",
+      "use": "Split one thing into parts"
+    },
+    {
+      "kind": "loop",
+      "label": "Loop limit",
+      "group": "basic",
+      "use": "Start or end of a repeated block (for each…)"
+    },
+    {
+      "kind": "card",
+      "label": "Card",
+      "group": "basic",
+      "use": "A record or a card (ticket, form entry)"
+    },
+    {
+      "kind": "connector",
+      "label": "Connector",
+      "group": "basic",
+      "use": "Joins lines on the same page; label it A, B…"
+    },
+    {
+      "kind": "offpage",
+      "label": "Off-page",
+      "group": "basic",
+      "use": "Continues in another chart or scene"
+    },
+    {
+      "kind": "note",
+      "label": "Note",
+      "group": "basic",
+      "use": "A comment beside the flow; link it with a dashed line"
+    },
+    {
+      "kind": "user",
+      "label": "User",
+      "group": "tech",
+      "use": "A person or role who acts (customer, admin)"
+    },
+    {
+      "kind": "client",
+      "label": "Web app",
+      "group": "tech",
+      "use": "A website or web client in the browser"
+    },
+    {
+      "kind": "mobile",
+      "label": "Mobile app",
+      "group": "tech",
+      "use": "An iOS / Android app"
+    },
+    {
+      "kind": "api",
+      "label": "Service / API",
+      "group": "tech",
+      "use": "A backend service or an API endpoint"
+    },
+    {
+      "kind": "server",
+      "label": "Server",
+      "group": "tech",
+      "use": "A machine or host that runs code"
+    },
+    {
+      "kind": "function",
+      "label": "Function",
+      "group": "tech",
+      "use": "A serverless function or a job that runs on demand"
+    },
+    {
+      "kind": "queue",
+      "label": "Queue",
+      "group": "tech",
+      "use": "Messages or jobs waiting to be handled"
+    },
+    {
+      "kind": "event",
+      "label": "Event",
+      "group": "tech",
+      "use": "Something happened: a webhook, a trigger, an alert"
+    },
+    {
+      "kind": "cache",
+      "label": "Cache",
+      "group": "tech",
+      "use": "Fast copy of data kept close (Redis, memory)"
+    },
+    {
+      "kind": "balancer",
+      "label": "Load balancer",
+      "group": "tech",
+      "use": "Spreads traffic across servers"
+    },
+    {
+      "kind": "container",
+      "label": "Container",
+      "group": "tech",
+      "use": "A containerised service (Docker, a pod)"
+    },
+    {
+      "kind": "external",
+      "label": "External system",
+      "group": "tech",
+      "use": "A system you do not own (payment provider, maps)"
+    },
+    {
+      "kind": "cloud",
+      "label": "Cloud",
+      "group": "tech",
+      "use": "A cloud platform or region (AWS, GCP, Azure)"
+    },
+    {
+      "kind": "storage",
+      "label": "File storage",
+      "group": "tech",
+      "use": "Files and blobs (S3 bucket, uploads)"
+    },
+    {
+      "kind": "auth",
+      "label": "Auth",
+      "group": "tech",
+      "use": "Login, permissions, tokens, security checks"
+    },
+    {
+      "kind": "firewall",
+      "label": "Firewall",
+      "group": "tech",
+      "use": "Blocks or filters traffic"
+    },
+    {
+      "kind": "cdn",
+      "label": "CDN",
+      "group": "tech",
+      "use": "Serves content from close to the user"
+    },
+    {
+      "kind": "notify",
+      "label": "Notification",
+      "group": "tech",
+      "use": "Email, SMS or push sent to someone"
+    },
+    {
+      "kind": "scheduler",
+      "label": "Scheduler",
+      "group": "tech",
+      "use": "Runs on a schedule (cron, nightly job)"
+    },
+    {
+      "kind": "ai",
+      "label": "AI model",
+      "group": "tech",
+      "use": "An AI / ML model that predicts or generates"
+    },
+    {
+      "kind": "monitor",
+      "label": "Monitoring",
+      "group": "tech",
+      "use": "Logs, metrics, alerts, dashboards"
+    },
+    {
+      "kind": "code",
+      "label": "Code",
+      "group": "tech",
+      "use": "A script, a module or a commit"
+    }
+  ]
+}

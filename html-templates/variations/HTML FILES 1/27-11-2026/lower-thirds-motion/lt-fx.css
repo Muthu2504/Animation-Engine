@@ -1,0 +1,73 @@
+/* Lower thirds & captions — the real components' styles (LowerThird, CaptionBar, Callout), theme tokens only.
+ * Sizes from src/theme: h3 40 · body 32 · label 24 · caption 20 · radius 12 · stroke 4 · margins 96 · space(n) = 8n. */
+
+/* Staging / camera */
+.lt3-cam { position: absolute; }
+.lt3-cam.st-anchor { inset: 0; transform-origin: 96px 984px; }
+.lt3-cam.st-hero { left: 50%; top: 56%; transform-origin: 50% 50%; }
+.st-anchor .lt3 { position: absolute; left: 96px; bottom: 96px; }
+.st-hero .lt3 { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); }
+
+/* SlideOut: a child that slides in from behind an edge */
+.so { overflow: hidden; }
+.so-in { will-change: transform; }
+
+/* LowerThird */
+.lt3 { display: inline-flex; align-items: stretch; font-family: var(--font); }
+.lt3-t { font-family: var(--font-heading); font-size: 40px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; }
+.lt3-s { font-size: 24px; font-weight: 500; line-height: 1.2; color: var(--text-muted); white-space: nowrap; }
+.lt3-bar { flex: none; width: 8px; border-radius: var(--radius); background: var(--ac); transform-origin: 50% 100%; }
+.lt3-txt { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 4px 20px; }
+/* boxed */
+.lt3-boxed .lt3-bar { border-radius: var(--radius) 0 0 var(--radius); }
+.lt3-box { display: flex; flex-direction: column; gap: 4px; padding: 16px 32px 16px 24px; background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
+/* minimal */
+.lt3-minimal { flex-direction: column; align-items: flex-start; }
+.lt3-minimal .lt3-t { font-size: 32px; font-weight: 600; padding-bottom: 8px; }
+.lt3-line { align-self: stretch; min-width: 160px; height: 4px; border-radius: var(--radius); background: var(--ac); transform-origin: 0 50%; }
+.lt3-minimal .lt3-s { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; padding-top: 8px; }
+/* tag */
+.lt3-pill { position: relative; z-index: 1; padding: 12px 24px; border-radius: var(--radius); background: var(--ac); box-shadow: var(--shadow-card); transform-origin: 0 50%; }
+.lt3-pill .lt3-t { font-size: 32px; color: var(--on-accent); }
+.lt3-tab-w { margin-left: calc(var(--radius) * -1); display: flex; }
+.lt3-tab { height: 100%; box-sizing: border-box; display: flex; align-items: center; padding: 0 24px 0 calc(24px + var(--radius)); border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 24px; font-weight: 500; color: var(--text); background: var(--surface); white-space: nowrap; }
+
+/* CaptionBar */
+.cb-root { position: absolute; left: 0; right: 0; bottom: 96px; display: flex; justify-content: center; }
+.cb { display: inline-flex; align-items: center; white-space: nowrap; font-family: var(--font); line-height: 1.2; }
+.cb-page { display: flex; }
+.cb-pill { padding: 12px 28px; border-radius: 48px; background: var(--scrim); border: 2px solid var(--border); font-size: 32px; font-weight: 600; }
+.cb-pill .cb-w { position: relative; padding: 4px 10px; color: var(--text-muted); }
+.cb-pill .cb-w.sp { color: var(--text); }
+.cb-pill .cb-w i { position: absolute; inset: 0; border-radius: var(--radius); background: var(--ac); opacity: 0; }
+.cb-pill .cb-w b { position: relative; font-weight: inherit; }
+.cb-pill .cb-w.lit b { color: var(--on-accent); }
+.cb-karaoke { font-size: 40px; font-weight: 700; }
+.cb-karaoke .cb-page { gap: 8px; }
+.cb-karaoke .cb-w { position: relative; display: inline-block; padding: 0 4px; color: color-mix(in srgb, var(--text) 62%, transparent);
+  text-shadow: 0 2px 12px color-mix(in srgb, var(--bg) 90%, transparent), 0 0 2px color-mix(in srgb, var(--bg) 90%, transparent); }
+.cb-karaoke .cb-w b { position: absolute; left: 0; top: 0; padding: 0 4px; font-weight: inherit; color: var(--ac); text-shadow: none; clip-path: inset(-10% 100% -10% 0); }
+
+/* Callout */
+.co { position: absolute; left: 50%; top: 58%; width: 1260px; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; gap: 32px; padding: 40px 48px 40px 40px;
+  border-radius: calc(var(--radius) * 1.5); font-family: var(--font-heading);
+  background-image: linear-gradient(165deg, color-mix(in srgb, var(--ac) 20%, var(--surface)), color-mix(in srgb, var(--ac) 6%, var(--surface)));
+  border: 2px solid color-mix(in srgb, var(--ac) 30%, var(--border)); box-shadow: var(--shadow-card); }
+.co-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background-image: linear-gradient(180deg, var(--ac), color-mix(in srgb, var(--ac) 50%, var(--tertiary))); }
+.co-glow { position: absolute; right: -32px; top: -40px; width: 208px; height: 208px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ac) 18%, transparent), transparent 70%); }
+.co-disc { flex: none; width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent);
+  background-image: linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 55%, var(--tertiary))); box-shadow: var(--shadow-card), 0 0 0 8px color-mix(in srgb, var(--ac) 16%, transparent); }
+.co-body { position: relative; min-width: 0; }
+.co-k { font-size: 24px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ac); margin-bottom: 10px; }
+.co-t { font-size: 40px; font-weight: 600; line-height: 1.25; color: var(--text); }
+.co-t span { display: inline-block; }
+.co-t span.key { color: var(--ac); font-weight: 700; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ac) 35%, transparent); text-decoration-thickness: .14em; text-underline-offset: .12em; }
+
+/* Never leave the frame: long names/roles end with an ellipsis; giant words clip or wrap */
+.lt3 { max-width: 1728px; }
+.lt3-t, .lt3-s, .lt3-tab { max-width: 1600px; overflow: hidden; text-overflow: ellipsis; }
+.st-hero .lt3 { max-width: none; }
+.st-hero .lt3-t, .st-hero .lt3-s { max-width: none; }
+.cb { max-width: 1728px; overflow: hidden; }
+.co-t span { max-width: 100%; overflow-wrap: anywhere; }

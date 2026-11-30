@@ -1,0 +1,173 @@
+{
+  "about": "Explainer-video template catalog. Pick a set by purpose, a variant by \"use\"/\"avoid\", fill items within the limits, and add explain controls to items the narration dwells on. Every variant renders at 1920×1080, 30 fps.",
+  "generated": "2026-11-27",
+  "sets": [
+    {
+      "title": "Progress Bar",
+      "purpose": "Show how complete something is (0 to 100%): tasks, goals, levels or the steps of a process.",
+      "narration": "One item per task or step, in narration order. Values are percentages; the label says what is being completed.",
+      "fields": {
+        "title": {
+          "meaning": "Label",
+          "maxChars": 24
+        },
+        "detail": {
+          "meaning": "Value 0–100",
+          "maxChars": 6
+        },
+        "kicker": {
+          "maxChars": 24
+        },
+        "heading": {
+          "maxChars": 48
+        }
+      },
+      "explainControls": {
+        "explain": "The narration for this item (≤ 140 chars). Shown in an explanation panel while the item is explained: number + label, the text building word by word, and a timer line.",
+        "focus": "true → highlight this item while it is explained; the other items dim and blur.",
+        "defaults": "The default data already uses these controls (an explanation on every item; focus, notes, zoom and holds where a narrator would dwell). Replace or remove them freely.",
+        "note": "Annotation (≤ 60 chars) drawn with an arrow to the item. Text (\"Biggest drop here\"), a number (\"+24%\", \"$1.4M\", \"x3\" → shown big) or an image (\"img:<url>\", shown 300×170).",
+        "zoom": "true → the camera moves in on this item while it is explained, then back out.",
+        "hold": "Seconds (0–15) of extra time on this item while the narrator explains it.",
+        "cue": "Seconds from the start of the scene when this item's explanation begins (sync to the voice-over). Overrides the pace rhythm."
+      },
+      "tests": [
+        "?test=scenario",
+        "?test=max",
+        "?test=wide",
+        "?test=min"
+      ],
+      "variants": [
+        {
+          "id": "barAll",
+          "file": "v1-bar-all.html",
+          "name": "Bar · All at once",
+          "items": {
+            "min": 1,
+            "max": 5
+          },
+          "use": "Several parallel tasks or goals shown together with their completion.",
+          "example": "Course progress: Video 100%, Quiz 76%, Project 48%, Review 92%.",
+          "avoid": "Comparing quantities that are not out of 100 (use a bar chart).",
+          "narration": "Say the overall picture first; the bars all fill together in about 1.5 s.",
+          "timing": "after-fill: everything fills together, then items with focus/note/zoom are explained in turn"
+        },
+        {
+          "id": "barFocus",
+          "file": "v2-bar-buildup.html",
+          "name": "Bar · Build-up",
+          "items": {
+            "min": 1,
+            "max": 5
+          },
+          "use": "Walking through progress one item at a time while the narration explains each.",
+          "example": "Capture is done, Edit is at 76%, Mix is halfway: one bar per sentence.",
+          "avoid": "Showing everything at a glance (use All at once).",
+          "narration": "One bar per beat: say each label as its bar fills; finished bars step back.",
+          "timing": "sequential: items enter one per beat; hold/cue shape each beat"
+        },
+        {
+          "id": "barReveal",
+          "file": "v3-bar-pullback.html",
+          "name": "Bar · Pull-back",
+          "items": {
+            "min": 1,
+            "max": 5
+          },
+          "use": "Opening on one task, then revealing it is part of a bigger set.",
+          "example": "Start close on Upload 100%, then pull back to the whole pipeline.",
+          "avoid": "A single bar (nothing to reveal).",
+          "narration": "Mention the first bar, then the wider set as the camera pulls back.",
+          "timing": "after-fill: everything fills together, then items with focus/note/zoom are explained in turn"
+        },
+        {
+          "id": "segAll",
+          "file": "v4-segmented-all.html",
+          "name": "Segmented · All at once",
+          "items": {
+            "min": 1,
+            "max": 5
+          },
+          "use": "Progress counted in discrete chunks: levels, steps of 10%, battery-like capacity.",
+          "example": "Storage used per drive, 10 segments each.",
+          "avoid": "Precise values (each segment is 10%).",
+          "narration": "Round the story to tenths: about seven of ten segments.",
+          "timing": "after-fill: everything fills together, then items with focus/note/zoom are explained in turn"
+        },
+        {
+          "id": "segTrack",
+          "file": "v5-segmented-track.html",
+          "name": "Segmented · Camera track",
+          "items": {
+            "min": 1,
+            "max": 5
+          },
+          "use": "Explaining each meter in turn up close, with a final overview.",
+          "example": "Skill levels: Listening, Speaking, Reading, Writing, one per sentence.",
+          "avoid": "Fast summaries; the camera needs a beat per row.",
+          "narration": "One meter per sentence; the final pull-back is the recap.",
+          "timing": "sequential: items enter one per beat; hold/cue shape each beat"
+        },
+        {
+          "id": "circZoom",
+          "file": "v6-circular-zoom.html",
+          "name": "Circular · Zoom-in",
+          "items": {
+            "min": 1,
+            "max": 4
+          },
+          "use": "Two to four headline percentages that should feel like scores.",
+          "example": "Uptime 99%, Accuracy 94%, Coverage 72%.",
+          "avoid": "More than 4 values, or long labels (each ring is 240 px wide).",
+          "narration": "Read the scores in order; the camera eases in on the row.",
+          "timing": "after-fill: everything fills together, then items with focus/note/zoom are explained in turn"
+        },
+        {
+          "id": "circPan",
+          "file": "v7-circular-pan.html",
+          "name": "Circular · Camera pan",
+          "items": {
+            "min": 1,
+            "max": 5
+          },
+          "use": "Presenting several scores one at a time, each with its own moment.",
+          "example": "Quarterly target reached per region, one ring per region.",
+          "avoid": "Quick comparisons where all values matter at once.",
+          "narration": "One ring per sentence; the pan arrives as you name it.",
+          "timing": "sequential: items enter one per beat; hold/cue shape each beat"
+        },
+        {
+          "id": "steps",
+          "file": "v8-steps.html",
+          "name": "Steps",
+          "items": {
+            "min": 2,
+            "max": 6
+          },
+          "use": "Where a process stands: which steps are done and which is current.",
+          "example": "Order status: Placed, Packed, Shipped, Delivered.",
+          "avoid": "Measured percentages (use bars); more than 6 steps.",
+          "narration": "Say each step as its dot checks; the pulsing step is now.",
+          "timing": "sequential: items enter one per beat; hold/cue shape each beat"
+        },
+        {
+          "id": "stepsTrack",
+          "file": "v9-steps-track.html",
+          "name": "Steps · Camera track",
+          "items": {
+            "min": 2,
+            "max": 6
+          },
+          "use": "A step-by-step journey told up close.",
+          "example": "Onboarding: Sign up, Verify, Set up profile, Invite team.",
+          "avoid": "Long step names (labels wrap under a 64 px dot).",
+          "narration": "Name each step as the camera reaches it; the end shows the whole path.",
+          "timing": "sequential: items enter one per beat; hold/cue shape each beat"
+        }
+      ],
+      "id": "progress-bar",
+      "folder": "27-11-2026/progress-bar-motion",
+      "component": "src/components/ui/ProgressBar.tsx"
+    }
+  ]
+}

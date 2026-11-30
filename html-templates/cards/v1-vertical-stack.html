@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cards Vertical Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="cards-core.css">
+<style>
+  /* Variant 1 — Vertical Stack
+     Staging: text column → cards rise one under another → focus pass → settle.
+     Text sits on the left. A rail draws down the right column and each card rises into place
+     as the rail reaches it, its image wiping open from the rail side. A highlight then walks
+     down the stack, lifting one card at a time while the rest dim. */
+  .vs-text { position: absolute; left: 120px; top: 0; bottom: 0; width: 700px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  .vs-kicker { font-size: 24px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  .vs-heading { font-size: 76px; font-weight: 800; letter-spacing: -.025em; line-height: 1.06; }
+  .vs-body { font-size: 30px; line-height: 1.5; color: var(--text-muted); }
+  .vs-accent { width: 96px; height: 6px; border-radius: 3px; background: var(--primary); transform-origin: 0 50%; }
+
+  .vs-rail { position: absolute; left: 980px; width: 4px; border-radius: 2px; background: var(--border); transform-origin: 50% 0; }
+  .vs-rail-on { position: absolute; left: 980px; width: 4px; border-radius: 2px; background: var(--primary); box-shadow: 0 0 18px color-mix(in srgb, var(--primary) 70%, transparent); }
+  .vs-node { position: absolute; left: 982px; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--surface); border: 4px solid var(--primary); }
+
+  .vs-card { position: absolute; left: 1024px; width: 776px; display: flex; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; transform-origin: 0 50%; }
+  .vs-img { flex: none; position: relative; overflow: hidden; }
+  .vs-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .vs-body-c { flex: 1; min-width: 0; padding: 0 28px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .vs-tag { align-self: flex-start; font-size: 16px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--primary); }
+  .vs-title { font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vs-desc { color: var(--text-muted); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="cards-core.js"></script>
+<script>
+CardsMotion.mount({
+  id: 'stack',
+  name: 'Vertical Stack',
+
+  // text (1.4s) → cards (0.6s apart, 1.1s each) → focus (1.3s/card) → settle (1.4s)
+  duration: (n) => 1.4 + (n - 1) * 0.6 + 1.1 + 0.4 + n * 1.3 + 1.4,
+
+  build(stage, data, U) {
+    const { el, esc } = U;
+    const items = data.items, n = items.length;
+
+    // Layout: cards share the right column, sized to fit 1–6
+    const TOP = 90, BOTTOM = 990, GAP = 24;
+    const h = Math.min(220, (BOTTOM - TOP - GAP * (n - 1)) / n);
+    const y0 = 540 - (n * h + (n - 1) * GAP) / 2;
+    const cy = (i) => y0 + i * (h + GAP) + h / 2;
+    const titleSize = h >= 180 ? 34 : h >= 140 ? 30 : 26;
+    const descSize = h >= 180 ? 22 : 20;
+    const descLines = h >= 180 ? 2 : h >= 130 ? 1 : 0;
+
+    // Timing
+    const T0 = 1.4, STAG = 0.6;
+    const at = (i) => T0 + i * STAG;
+    const BUILD_END = at(n - 1) + 1.1;
+    const F0 = BUILD_END + 0.4, FOCUS = 1.3;
+    const focusStart = (i) => F0 + i * FOCUS;
+
+    // Text column
+    const col = el('div', 'vs-text');
+    const kicker = el('div', 'vs-kicker'); const kW = U.words(kicker, data.kicker);
+    const heading = el('div', 'vs-heading'); const hW = U.words(heading, data.heading);
+    const accent = el('div', 'vs-accent');
+    const body = el('div', 'vs-body', esc(data.body));
+    col.append(kicker, heading, accent, body);
+    stage.append(col);
+
+    // Rail
+    const railTop = cy(0), railBot = cy(n - 1);
+    const rail = el('div', 'vs-rail'); rail.style.top = railTop + 'px'; rail.style.height = Math.max(0, railBot - railTop) + 'px';
+    const railOn = el('div', 'vs-rail-on'); railOn.style.top = railTop + 'px';
+    stage.append(rail, railOn);
+
+    const cards = items.map((it, i) => {
+      const card = el('div', 'vs-card', `
+        <div class="vs-img"><img alt="" src="${U.image(it, i)}"></div>
+        <div class="vs-body-c">
+          ${it.tag ? `<div class="vs-tag">${esc(it.tag)}</div>` : ''}
+          <div class="vs-title">${esc(it.title)}</div>
+          ${it.text && descLines ? `<div class="vs-desc">${esc(it.text)}</div>` : ''}
+        </div>`);
+      card.style.top = (cy(i) - h / 2) + 'px';
+      card.style.height = h + 'px';
+      const img = card.querySelector('.vs-img'); img.style.width = Math.round(h * 1.25) + 'px';
+      const title = card.querySelector('.vs-title'); title.style.fontSize = titleSize + 'px';
+      const desc = card.querySelector('.vs-desc');
+      if (desc) { desc.style.fontSize = descSize + 'px'; desc.style.webkitLineClamp = descLines; }
+      const node = el('div', 'vs-node'); node.style.top = cy(i) + 'px';
+      stage.append(card, node);
+      return { card, node, img, pic: img.querySelector('img'), tag: card.querySelector('.vs-tag'), title, desc };
+    });
+
+    return function update(t) {
+      // Text column: words rise, accent draws, body fades up
+      U.riseWords(kW, t, 0.05, 0.05);
+      U.riseWords(hW, t, 0.2, 0.06, 0.6);
+      accent.style.transform = `scaleX(${U.outCubic(U.p(t, 0.6, 0.6))})`;
+      const b = U.outCubic(U.p(t, 0.8, 0.7));
+      body.style.opacity = b;
+      body.style.transform = `translateY(${(1 - b) * 24}px)`;
+
+      // Rail draws down so its head reaches each node as the card lands
+      rail.style.transform = `scaleY(${n > 1 ? U.clamp(((t - T0 + 0.1) / STAG) / (n - 1)) : 1})`;
+      rail.style.opacity = U.p(t, T0 - 0.2, 0.2);
+
+      // Focus weights + progress line
+      const w = cards.map((_, i) => U.window(t, focusStart(i), focusStart(i) + FOCUS + 0.2, 0.35));
+      const any = Math.min(1, w.reduce((a, c) => a + c, 0));
+      let py = railTop;
+      for (let k = 0; k < n; k++) py = U.lerp(py, cy(k), U.inOutCubic(U.p(t, focusStart(k) - 0.15, 0.5)));
+      railOn.style.height = (py - railTop) + 'px';
+      railOn.style.opacity = U.p(t, F0 - 0.3, 0.3);
+
+      cards.forEach((c, i) => {
+        const s0 = at(i);
+        const dim = 1 - 0.55 * U.clamp(any - w[i]);
+
+        const pop = U.p(t, s0, 0.4);
+        c.node.style.transform = `scale(${pop > 0 ? U.outBack(pop) * (1 + 0.4 * w[i]) : 0})`;
+        c.node.style.background = py >= cy(i) - 1 && t > F0 ? 'var(--primary)' : 'var(--surface)';
+
+        // Card rises from below and settles; slight lift + glow when focused
+        const e = U.outExpo(U.p(t, s0 + 0.1, 0.9));
+        c.card.style.opacity = U.p(t, s0 + 0.1, 0.25) * dim;
+        c.card.style.transform = `translate(${16 * w[i]}px, ${(1 - e) * 70}px) scale(${(0.95 + 0.05 * e) * (1 + 0.03 * w[i])})`;
+        c.card.style.borderColor = w[i] > 0.4 ? 'var(--primary)' : 'var(--border)';
+        c.card.style.boxShadow = w[i] > 0.4 ? '0 24px 60px color-mix(in srgb, var(--primary) 32%, transparent)' : 'var(--shadow-card)';
+        c.card.style.zIndex = w[i] > 0.4 ? 2 : 1;
+
+        // Image wipes open left → right, drifting in
+        const im = U.inOutCubic(U.p(t, s0 + 0.2, 0.7));
+        c.img.style.clipPath = `inset(0 ${(1 - im) * 100}% 0 0)`;
+        c.pic.style.transform = `scale(${1.25 - 0.2 * U.outCubic(U.p(t, s0 + 0.2, 1.4)) + 0.06 * w[i]})`;
+
+        [c.tag, c.title, c.desc].forEach((node, k) => {
+          if (!node) return;
+          const x = U.outCubic(U.p(t, s0 + 0.4 + k * 0.1, 0.5));
+          node.style.opacity = x;
+          node.style.transform = `translateX(${(1 - x) * 24}px)`;
+        });
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

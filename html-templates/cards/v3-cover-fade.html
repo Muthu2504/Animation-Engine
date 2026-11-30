@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cards Cover Fade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="cards-core.css">
+<style>
+  /* Variant 3 — Cover · Fade (one-by-one fade)
+     Layout: header top-left, cards in a grid below. Each card is a full-bleed image with the
+     text sitting on a dark gradient at the bottom.
+     Reveal: cards fade in one after another out of a soft blur and slight zoom. Inside the card:
+     tag pill unrolls, title comes into focus (blur + scale), subtext slides up out of a mask. */
+  .cf-head { position: absolute; left: 120px; right: 120px; top: 88px; display: flex; flex-direction: column; gap: 14px; }
+  .cf-kicker { font-size: 24px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  .cf-heading { font-size: 68px; font-weight: 800; letter-spacing: -.025em; line-height: 1.08; max-width: 1500px; }
+  .cf-body { font-size: 28px; line-height: 1.5; color: var(--text-muted); max-width: 1100px; }
+
+  .cf-card { position: absolute; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-raised); background: var(--surface); }
+  .cf-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cf-grad { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--ink) 60%, transparent) 58%, color-mix(in srgb, var(--ink) 95%, transparent) 100%); }
+  .cf-content { color: var(--on-image); position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 28px; display: flex; flex-direction: column; gap: 8px; }
+  .cf-tag { align-self: flex-start; font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; background: var(--primary); color: var(--on-accent); }
+  .cf-title { font-weight: 700; line-height: 1.15; transform-origin: 0 100%; }
+  .cf-mask { overflow: hidden; }
+  .cf-desc { color: var(--on-image-muted); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="cards-core.js"></script>
+<script>
+CardsMotion.mount({
+  id: 'cover',
+  name: 'Cover · Fade',
+
+  // header (1.2s) → cards fade 0.45s apart (1.2s each) → hold 2.0s
+  duration: (n) => 1.2 + (n - 1) * 0.45 + 1.2 + 2.0,
+
+  build(stage, data, U) {
+    const { el, esc } = U;
+    const items = data.items, n = items.length;
+
+    // Grid: up to 4 in one row, 5–6 → 3 cols × 2 rows; last row centred if short
+    const cols = n <= 4 ? n : 3;
+    const rows = Math.ceil(n / cols);
+    const AREA_X = 120, AREA_W = 1680, AREA_TOP = 400, AREA_H = 600, GAP = 28;
+    const cw = Math.min(600, (AREA_W - GAP * (cols - 1)) / cols);
+    const ch = Math.min(600, (AREA_H - GAP * (rows - 1)) / rows);
+    const gridH = rows * ch + (rows - 1) * GAP;
+    const pos = (i) => {
+      const r = Math.floor(i / cols), c = i % cols;
+      const inRow = Math.min(cols, n - r * cols);
+      const rowW = inRow * cw + (inRow - 1) * GAP;
+      return { x: AREA_X + (AREA_W - rowW) / 2 + c * (cw + GAP), y: AREA_TOP + (AREA_H - gridH) / 2 + r * (ch + GAP) };
+    };
+    const titleSize = ch >= 450 && cw >= 380 ? 36 : 28;
+    const descSize = ch >= 450 ? 22 : 19;
+    const descLines = ch >= 450 ? 3 : 2;
+
+    const head = el('div', 'cf-head');
+    const kicker = el('div', 'cf-kicker'); const kW = U.words(kicker, data.kicker);
+    const heading = el('div', 'cf-heading'); const hW = U.words(heading, data.heading);
+    const body = el('div', 'cf-body', esc(data.body));
+    head.append(kicker, heading, body);
+    stage.append(head);
+
+    const T0 = 1.2, STAG = 0.45;
+    const cards = items.map((it, i) => {
+      const card = el('div', 'cf-card', `
+        <img alt="" src="${U.image(it, i)}">
+        <div class="cf-grad"></div>
+        <div class="cf-content">
+          ${it.tag ? `<div class="cf-tag">${esc(it.tag)}</div>` : ''}
+          <div class="cf-title">${esc(it.title)}</div>
+          ${it.text ? `<div class="cf-mask"><div class="cf-desc">${esc(it.text)}</div></div>` : ''}
+        </div>`);
+      const p = pos(i);
+      Object.assign(card.style, { left: p.x + 'px', top: p.y + 'px', width: cw + 'px', height: ch + 'px' });
+      const title = card.querySelector('.cf-title'); title.style.fontSize = titleSize + 'px';
+      const desc = card.querySelector('.cf-desc');
+      if (desc) { desc.style.fontSize = descSize + 'px'; desc.style.webkitLineClamp = descLines; }
+      stage.append(card);
+      return { card, pic: card.querySelector('img'), grad: card.querySelector('.cf-grad'), tag: card.querySelector('.cf-tag'), title, desc, s0: T0 + i * STAG };
+    });
+
+    return function update(t) {
+      U.riseWords(kW, t, 0.05, 0.05);
+      U.riseWords(hW, t, 0.2, 0.06, 0.6);
+      const b = U.outCubic(U.p(t, 0.6, 0.7));
+      body.style.opacity = b;
+
+      cards.forEach((c) => {
+        // Fade in from a soft blur and slight zoom
+        const f = U.inOutCubic(U.p(t, c.s0, 0.9));
+        c.card.style.opacity = f;
+        c.card.style.transform = `scale(${1.06 - 0.06 * U.outCubic(U.p(t, c.s0, 1.2))})`;
+        c.card.style.filter = f < 1 ? `blur(${(1 - f) * 14}px)` : 'none';
+        c.pic.style.transform = `scale(${1.15 - 0.12 * U.outCubic(U.p(t, c.s0, 2.4))})`;
+        c.grad.style.opacity = U.p(t, c.s0 + 0.3, 0.6);
+
+        // Tag pill unrolls left → right
+        if (c.tag) {
+          const g = U.outCubic(U.p(t, c.s0 + 0.5, 0.45));
+          c.tag.style.opacity = U.p(t, c.s0 + 0.5, 0.1);
+          c.tag.style.clipPath = `inset(0 ${(1 - g) * 100}% 0 0 round 999px)`;
+        }
+        // Title: comes into focus, from blurred and slightly large to sharp
+        const ti = U.outCubic(U.p(t, c.s0 + 0.6, 0.7));
+        c.title.style.opacity = ti;
+        c.title.style.filter = ti < 1 ? `blur(${(1 - ti) * 12}px)` : 'none';
+        c.title.style.transform = `scale(${1.12 - 0.12 * ti})`;
+        // Subtext: slides up out of a mask as one block
+        if (c.desc) {
+          const d = U.outExpo(U.p(t, c.s0 + 0.9, 0.8));
+          c.desc.style.transform = `translateY(${(1 - d) * 105}%)`;
+        }
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

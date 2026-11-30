@@ -1,0 +1,66 @@
+/* Chat thread — ChatThread component look (bubble colours, tight speaker corner, avatar disc), at 1920×1080. */
+.ct-win { position: absolute; overflow: hidden; }
+.ct-centre { left: 410px; top: 250px; width: 1100px; height: 770px; }
+.ct-full { left: 410px; top: 150px; width: 1100px; height: 800px; }
+.ct-wide { left: 310px; top: 250px; width: 1300px; height: 770px; }
+.ct-col { position: relative; display: flex; flex-direction: column; gap: 22px; will-change: transform; }
+.ct-row { position: relative; display: flex; align-items: flex-end; gap: 16px; }
+.ct-right { flex-direction: row-reverse; }
+
+.ct-av { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  font-size: 22px; font-weight: 700; letter-spacing: .02em;
+  background: color-mix(in srgb, var(--surface) 70%, var(--ac)); color: color-mix(in srgb, var(--ac) 55%, var(--text));
+  border: 2px solid color-mix(in srgb, var(--ac) 35%, transparent); }
+.ct-av svg { stroke: currentColor; }
+.ct-av-lg { width: 112px; height: 112px; font-size: 40px; }
+.ct-av-sm { width: 44px; height: 44px; font-size: 16px; }
+
+.ct-bub { position: relative; box-sizing: border-box; max-width: 74%; padding: 18px 28px; --dw: 111px; --dh: 79px;
+  font-size: 32px; font-weight: 500; line-height: 1.35; transform-origin: 0% 100%; color: var(--text); }
+.ct-bg { position: absolute; left: 0; bottom: 0; background: var(--surface); box-shadow: var(--shadow-card); border-radius: 26px 26px 26px 8px; }
+.ct-right .ct-bub { color: var(--on-accent); transform-origin: 100% 100%; }
+.ct-right .ct-bg { left: auto; right: 0; background: var(--primary); border-radius: 26px 26px 8px 26px; }
+.ct-txt { position: relative; }
+.ct-dots { position: absolute; left: 28px; bottom: 18px; display: flex; gap: 8px; align-items: center; height: 43px; }
+.ct-right .ct-dots { left: auto; right: 28px; }
+.ct-dots i { width: 13px; height: 13px; border-radius: 50%; background: var(--text-muted); }
+.ct-right .ct-dots i { background: var(--on-accent); }
+
+/* Split reveal */
+.ct-half { position: absolute; top: 90px; width: 820px; height: 920px; will-change: transform, opacity; }
+.ct-h-left { left: 110px; } .ct-h-right { right: 110px; }
+.ct-who { display: flex; align-items: center; gap: 24px; transform-origin: 0 50%; }
+.ct-h-right .ct-who { flex-direction: row-reverse; transform-origin: 100% 50%; }
+.ct-name { font-size: 48px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+.ct-hwin { position: absolute; left: 0; right: 0; top: 170px; bottom: 0; }
+.ct-half .ct-col { position: relative; }
+.ct-half .ct-bub { max-width: 100%; }
+.ct-half .ct-row { margin-bottom: 22px; }
+.ct-h-right .ct-row { justify-content: flex-start; }
+.ct-divider { position: absolute; left: 959px; top: 140px; width: 2px; height: 800px; background: linear-gradient(180deg, transparent, var(--border), transparent); transform-origin: 50% 50%; }
+
+/* Phone */
+.ct-persp { position: absolute; inset: 0; perspective: 2200px; }
+.ct-phone { position: absolute; left: 700px; top: 70px; width: 520px; height: 940px; border-radius: 64px; padding: 16px;
+  background: color-mix(in srgb, var(--text) 88%, var(--bg)); box-shadow: 0 50px 120px rgba(0,0,0,.35), inset 0 0 0 2px color-mix(in srgb, var(--text) 60%, transparent);
+  transform-style: preserve-3d; will-change: transform; }
+.ct-screen { position: relative; width: 100%; height: 100%; border-radius: 50px; overflow: hidden; background: var(--bg); }
+.ct-notch { position: absolute; left: 50%; top: 30px; width: 120px; height: 30px; margin-left: -60px; border-radius: 20px; background: color-mix(in srgb, var(--text) 88%, var(--bg)); }
+.ct-bar { position: absolute; left: 0; right: 0; top: 0; height: 132px; padding: 68px 24px 0; display: flex; gap: 14px; align-items: center;
+  background: var(--surface); border-bottom: 1px solid var(--border); }
+.ct-bar b { display: block; font-size: 22px; color: var(--text); } .ct-bar span { font-size: 15px; color: var(--positive); }
+.ct-pwin { left: 18px; right: 18px; top: 152px; bottom: 24px; }
+.ct-pwin .ct-col { gap: 14px; }
+.ct-pwin .ct-av { width: 36px; height: 36px; font-size: 13px; }
+.ct-pwin .ct-av svg { width: 16px; height: 16px; }
+.ct-pwin .ct-bub { font-size: 20px; padding: 12px 18px; max-width: 80%; --dw: 72px; --dh: 51px; }
+.ct-pwin .ct-bg { border-radius: 20px 20px 20px 6px; } .ct-pwin .ct-right .ct-bg { border-radius: 20px 20px 6px 20px; }
+.ct-pwin .ct-dots { left: 18px; bottom: 12px; height: 27px; gap: 6px; } .ct-pwin .ct-right .ct-dots { left: auto; right: 18px; } .ct-pwin .ct-dots i { width: 9px; height: 9px; }
+
+/* Follow cam / volley */
+.ct-world, .ct-vworld { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.ct-vworld { transform-origin: 50% 50%; }
+
+/* Limits: unbroken words (links) wrap inside the bubble; scrolled messages fade at the window's top edge */
+.ct-bub { overflow-wrap: anywhere; }
+.ct-centre, .ct-full { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 48px); mask-image: linear-gradient(to bottom, transparent 0, #000 48px); }

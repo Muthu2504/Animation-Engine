@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process Steps · Cycle Loop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="steps-core.css">
+<style>
+  /* Variant 3 — Cycle Loop
+     Staging: ring builds → orbit → settle.
+     Step nodes pop around a ring while arrows draw between them. A glowing dot then orbits the ring; the node it reaches
+     lights up and its full description swaps in on the left. For processes that repeat. */
+  .cl { --c: var(--primary); }
+  .cl-node { position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; background: var(--surface); border: 7px solid var(--c);
+    display: grid; place-items: center; color: var(--c); box-shadow: var(--shadow-card); }
+  .cl-num { position: absolute; right: -8px; top: -8px; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px; background: var(--c); color: var(--on-accent);
+    font-weight: 800; font-size: 21px; display: grid; place-items: center; font-variant-numeric: tabular-nums; box-shadow: var(--shadow-card); }
+  .cl-label { position: absolute; font-size: 27px; font-weight: 700; line-height: 1.15; color: var(--text); width: 230px; }
+  .cl-orb { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--primary);
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--primary) 30%, transparent), 0 0 40px color-mix(in srgb, var(--primary) 85%, transparent); }
+  .cl-mid { position: absolute; transform: translate(-50%, -50%); text-align: center; font-weight: 800; letter-spacing: -.04em; color: var(--text); font-variant-numeric: tabular-nums; }
+  .cl-mid small { font-size: 34px; font-weight: 600; letter-spacing: 0; color: var(--text-muted); }
+  .cl-panel { position: absolute; left: 120px; top: 400px; width: 640px; }
+  .cl-pstep { font-size: 24px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+  .cl-ptitle { margin-top: 10px; font-size: 76px; font-weight: 800; letter-spacing: -.03em; line-height: 1.04; color: var(--text); }
+  .cl-ptext { margin-top: 22px; font-size: 32px; line-height: 1.45; color: var(--text-muted); }
+  .cl-rule { width: 110px; height: 8px; border-radius: 4px; background: var(--c); margin-bottom: 22px; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="steps-core.js"></script>
+<script>
+TimelineMotion.mount({
+  id: 'cycle',
+  name: 'Cycle Loop',
+  maxItems: 6,
+
+  // ring builds (0.8s + 0.55s/step) → orbit (1.8s/step) → settle (1.4s)
+  duration: (n) => 0.8 + (n - 1) * 0.55 + 1.5 + n * 1.8 + 1.4,
+
+  build(stage, data, U) {
+    const { el, esc } = U;
+    const items = data.items, n = items.length;
+    const CX = 1260, CY = 630, RAD = 280, NR = 70;
+    const ang = (k) => -90 + (360 * k) / n;               // k may run to n (a full lap)
+    const pos = (k, r = RAD) => U.polar(CX, CY, r, ang(k));
+    const gapDeg = (Math.asin((NR + 18) / RAD) * 180) / Math.PI;
+
+    const T0 = 0.8, STAG = 0.55, FOCUS = 1.8;
+    const at = (i) => T0 + i * STAG;
+    const H0 = at(n - 1) + 1.5;
+    const focusStart = (i) => H0 + i * FOCUS;
+    const SETTLE = H0 + n * FOCUS;
+
+    const head = U.heading(stage, data);
+
+    // ring track + one arc (with arrowhead) between each pair of nodes
+    const arcs = items.map((_, i) => {
+      const a1 = ang(i) + gapDeg, a2 = ang(i + 1) - gapDeg;
+      const [x1, y1] = U.polar(CX, CY, RAD, a1), [x2, y2] = U.polar(CX, CY, RAD, a2);
+      const d = `M ${x1} ${y1} A ${RAD} ${RAD} 0 0 1 ${x2} ${y2}`;
+      const tang = a2 + 90;                                  // clockwise travel direction at the end
+      const tip = U.polar(x2, y2, 14, tang), l = U.polar(x2, y2, 20, tang + 150), r = U.polar(x2, y2, 20, tang - 150);
+      return { d, head: `${tip[0]},${tip[1]} ${l[0]},${l[1]} ${r[0]},${r[1]}`, a1, a2 };
+    });
+    const svg = el('div', '', `<svg width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible">
+      <circle cx="${CX}" cy="${CY}" r="${RAD + 46}" fill="none" stroke="var(--border)" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round" opacity=".7"/>
+      ${arcs.map((a, i) => `<path class="base" d="${a.d}" fill="none" stroke="var(--border)" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <path class="fill" d="${a.d}" fill="none" stroke="${U.accent(i)}" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <polygon class="tip" points="${a.head}" fill="var(--border)" opacity="0"/>`).join('')}</svg>`);
+    stage.append(svg);
+    const bases = [...svg.querySelectorAll('.base')], fills = [...svg.querySelectorAll('.fill')], tips = [...svg.querySelectorAll('.tip')];
+
+    const mid = el('div', 'cl-mid'); mid.style.cssText = `left:${CX}px;top:${CY}px`; stage.append(mid);
+
+    const nodes = items.map((it, i) => {
+      const [x, y] = pos(i), c = U.accent(i);
+      const node = el('div', 'cl-node cl', `${U.icon(it.icon, 60)}<div class="cl-num">${esc(it.date)}</div>`);
+      node.style.cssText = `left:${x}px;top:${y}px;--c:${c}`;
+      // short label just outside the ring
+      const [lx, ly] = pos(i, RAD + NR + 22);
+      const cs = Math.cos((ang(i) * Math.PI) / 180), sn = Math.sin((ang(i) * Math.PI) / 180);
+      const label = el('div', 'cl-label', esc(it.title));
+      const ax = cs > 0.35 ? 'left' : cs < -0.35 ? 'right' : 'center';
+      label.style.textAlign = ax;
+      label.style.left = ax === 'left' ? lx + 'px' : ax === 'right' ? lx - 230 + 'px' : lx - 115 + 'px';
+      label.style.top = ly + 'px';
+      label.style.transform = `translateY(${sn < -0.35 ? '-100%' : sn > 0.35 ? '0' : '-50%'})`;
+      const panel = el('div', 'cl-panel cl', `<div class="cl-rule"></div><div class="cl-pstep">Step ${esc(it.date)}</div><div class="cl-ptitle">${esc(it.title)}</div>${it.text ? `<div class="cl-ptext">${esc(it.text)}</div>` : ''}`);
+      panel.style.cssText = `--c:${c};opacity:0`;
+      stage.append(label, node, panel);
+      return { node, label, panel, c, icon: node.querySelector('svg') };
+    });
+
+    const orb = el('div', 'cl-orb'); stage.append(orb);
+
+    return function update(t) {
+      head(t);
+      const w = nodes.map((_, i) => U.window(t, focusStart(i), focusStart(i) + FOCUS + 0.2, 0.4));
+
+      // the orbit: unwrapped angle, hopping node to node and finishing a full lap
+      let th = ang(0);
+      for (let k = 1; k <= n; k++) th = U.lerp(th, ang(k), U.inOutCubic(U.p(t, focusStart(k - 1) + FOCUS - 0.3, 0.75)));
+      const orbOn = U.p(t, H0 - 0.3, 0.3) * (1 - U.p(t, SETTLE + 0.1, 0.4));
+      const [ox, oy] = U.polar(CX, CY, RAD, th);
+      orb.style.left = ox + 'px'; orb.style.top = oy + 'px'; orb.style.opacity = orbOn;
+      orb.style.transform = `scale(${1 + 0.18 * Math.sin(t * 7)})`;
+
+      // centre readout
+      const cur = Math.max(0, w.indexOf(Math.max(...w)));
+      const showMid = t >= H0 - 0.2 && t < SETTLE + 0.3;
+      mid.style.opacity = showMid ? 1 : 0;
+      mid.innerHTML = `<span style="font-size:150px;color:${nodes[cur].c}">${String(cur + 1).padStart(2, '0')}</span><small> / ${String(n).padStart(2, '0')}</small>`;
+
+      nodes.forEach((nd, i) => {
+        const s0 = at(i);
+        const pop = U.p(t, s0, 0.5);
+        nd.node.style.transform = `scale(${pop > 0 ? U.outBack(pop) * (1 + 0.14 * w[i]) : 0})`;
+        nd.node.style.background = `color-mix(in srgb, ${nd.c} ${w[i] * 100}%, var(--surface))`;
+        nd.node.style.color = w[i] > 0.5 ? 'var(--on-accent)' : nd.c;
+        nd.node.style.boxShadow = w[i] > 0.05 ? `0 0 ${50 * w[i]}px color-mix(in srgb, ${nd.c} ${70 * w[i]}%, transparent)` : 'var(--shadow-card)';
+        U.draw(nd.icon, U.p(t, s0 + 0.15, 0.7));
+        const lb = U.outCubic(U.p(t, s0 + 0.3, 0.5));
+        nd.label.style.opacity = lb;
+        nd.label.style.color = w[i] > 0.5 ? nd.c : 'var(--text)';
+
+        // description panel on the left, swapped in as the orbit arrives
+        nd.panel.style.opacity = w[i];
+        nd.panel.style.transform = `translateY(${(1 - w[i]) * 26}px)`;
+      });
+
+      arcs.forEach((a, i) => {
+        const d = U.outCubic(U.p(t, at(i) + 0.3, 0.55));
+        bases[i].style.strokeDashoffset = 1 - d;
+        // fill follows the orbit, measured in the unwrapped angle
+        const f = U.clamp((th - a.a1) / (a.a2 - a.a1));
+        fills[i].style.strokeDashoffset = 1 - f;
+        tips[i].setAttribute('opacity', d > 0.95 ? 1 : 0);
+        tips[i].setAttribute('fill', f > 0.98 ? U.accent(i) : 'var(--border)');
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

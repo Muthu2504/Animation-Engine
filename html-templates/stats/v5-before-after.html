@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats · Before → After</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="stats-core.css">
+<style>
+  /* Variant 5 — Before → After. NEW: no Remotion component yet (it is built from StatCounter's number, label and DeltaBadge).
+     The first stat sits left, the last stat right; an arrow draws between them and the change badge pops over it.
+     The "after" number counts up from the "before" value, so the eye reads the change, not two separate numbers. */
+  .ba-col { position: absolute; width: 640px; top: 330px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; font-family: var(--font-heading); }
+  .ba-a { font-size: 120px; color: var(--text); }
+  .ba-b { font-size: 192px; color: var(--primary); }
+  .ba-b .cn-pre, .ba-b .cn-suf { color: var(--primary); }
+  .ba-label { color: var(--text-muted); font-family: var(--font); font-size: 40px; font-weight: 500; line-height: 1.25; }
+  .ba-delta { position: absolute; left: 760px; width: 400px; top: 400px; display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="stats-core.js"></script>
+<script>
+StatsMotion.mount({
+  id: 'ba',
+  name: 'Before → After',
+  maxItems: 8,
+  note: 'Uses the first and last stat (new layout, no component yet).',
+
+  duration: (n, P) => 14 + 46 + 42 + Math.round(70 * P.hold) + 12,
+
+  build(stage, data, U, o) {
+    const A = data.items[0], B = data.items[data.items.length - 1];
+    const a = U.parse(A.value), b = U.parse(B.value);
+    const T0 = 14, TB = T0 + 46;
+    const pct = a.v === 0 ? 0 : Math.round(((b.v - a.v) / Math.abs(a.v)) * 100);
+    const mirror = { left: 'right', right: 'left' };
+    const mB = mirror[o.motion] || o.motion;     // left/right: the two numbers converge on the arrow
+    const spA = U.springOf(o.motion);
+
+    const head = U.head(stage, data);
+    const cnA = U.counter(A), cnB = U.counter(B, { from: a.v });
+    const mk = (cx, cls, cn, label) => {
+      const num = U.el('div', cls); num.append(cn.el);
+      const lab = U.el('div', 'ba-label', U.esc(label));
+      const col = U.el('div', 'ba-col'); col.style.left = (cx - 320) + 'px'; col.append(num, lab);
+      stage.append(col);
+      return { num, lab };
+    };
+    const colA = mk(470, 'ba-a', cnA, A.label), colB = mk(1450, 'ba-b', cnB, B.label);
+
+    stage.insertAdjacentHTML('beforeend', `<svg width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible">
+      <path class="arrow" d="M 800 560 L 1120 560 M 1090 530 L 1120 560 L 1090 590" fill="none" stroke="var(--secondary)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`);
+    const arrow = stage.querySelector('.arrow');
+    const dw = U.el('div', 'ba-delta'); const d = U.delta({ value: String(pct), suffix: '%', goodWhen: 'up', label: '' }, 'lg'); dw.append(d.el); stage.append(dw);
+
+    return function update(f) {
+      head(f);
+      U.put(colA.num, o.motion, U.prog(f, T0, spA), 0, 160);
+      cnA.set(U.count(f, T0));
+      U.put(colA.lab, o.motion, U.prog(f, T0 + 8, spA), 0, 80);
+
+      arrow.style.strokeDashoffset = 1 - U.ease(f, T0 + 30, 26);
+
+      U.put(colB.num, mB, U.prog(f, TB, U.springOf(mB)), 0, 160);
+      cnB.set(U.count(f, TB));
+      U.put(colB.lab, mB, U.prog(f, TB + 8, U.springOf(mB)), 0, 80);
+
+      d.update(f, TB + 42 - 8, 0);
+    };
+  },
+});
+</script>
+</body>
+</html>

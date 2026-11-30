@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── Theme tokens (same as the component library) ─────────────────────── */
+:root {
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --raised: #273449;
+  --primary: #2F7BFF;
+  --secondary: #FF6F59;
+  --positive: #34D399;
+  --muted: #475569;
+  --border: #334155;
+  --text: #F8FAFC;
+  --text-muted: #94A3B8;
+  --radius: 12px;
+  --font: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #0B1120; color: var(--text); font-family: var(--font); }
+body { display: flex; flex-direction: column; overflow: hidden; }
+
+/* ─── Player shell ─────────────────────────────────────────────────────── */
+.viewport { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.stage-wrap { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+.stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--bg); overflow: hidden; }
+
+.controls { flex: none; padding: 12px 16px 16px; background: #0B1120; border-top: 1px solid #1a2436; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { font: 600 14px var(--font); color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.tab:hover { color: var(--text); }
+.tab.on { color: #fff; background: var(--primary); border-color: var(--primary); }
+.desc { margin: 10px 2px; color: var(--text-muted); font-size: 14px; line-height: 1.5; min-height: 21px; }
+.desc b { color: var(--text); font-weight: 600; }
+.transport { display: flex; align-items: center; gap: 12px; }
+.btn { font: 600 14px var(--font); color: var(--text); background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer; min-width: 44px; }
+.btn:hover { background: var(--border); }
+.scrub { flex: 1; accent-color: var(--primary); }
+.time { font: 500 13px var(--mono); color: var(--text-muted); min-width: 110px; text-align: right; }
+.loop { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; user-select: none; }
+
+/* ─── Shared stage pieces ──────────────────────────────────────────────── */
+.abs { position: absolute; }
+.header { position: absolute; left: 96px; top: 64px; }
+.kicker { font: 500 20px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--primary); display: flex; align-items: center; gap: 14px; }
+.kicker::before { content: ''; width: 40px; height: 3px; border-radius: 2px; background: var(--primary); }
+.htitle { font-size: 58px; font-weight: 800; letter-spacing: -.02em; margin-top: 8px; }
+.img { position: absolute; overflow: hidden; border-radius: var(--radius); background: var(--surface); box-shadow: 0 20px 48px rgba(0,0,0,.45); }
+.img .art { position: absolute; inset: 0; will-change: transform; }
+.img .art svg, .img .art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.node { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: var(--bg); border: 4px solid var(--primary); }
+.ring { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; border: 3px solid var(--primary); pointer-events: none; }
+.word, .ch { display: inline-block; will-change: transform; }
+.mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .06em; }
+.year { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.caret { display: inline-block; width: 3px; height: 1em; margin-left: 2px; vertical-align: -0.12em; background: var(--primary); }
+</style>
+</head>
+<body>
+<div class="viewport" id="viewport">
+  <div class="stage-wrap" id="wrap"><div class="stage" id="stage"></div></div>
+</div>
+<div class="controls">
+  <div class="tabs" id="tabs"></div>
+  <div class="desc" id="desc"></div>
+  <div class="transport">
+    <button class="btn" id="play" title="Play / pause (Space)">❚❚</button>
+    <button class="btn" id="replay" title="Replay (R)">↺</button>
+    <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0">
+    <span class="time" id="time">0.0s / 0.0s</span>
+    <label class="loop"><input type="checkbox" id="loop" checked> Loop</label>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   TIMELINE TEMPLATE
+   Fill DATA (the slots). Each event = image + text + node.
+   - image: optional URL. Without it, a built-in vector illustration (`art`)
+     is drawn: 'link' | 'network' | 'globe' | 'phone' | 'people'.
+   - accent: 'primary' (electric blue) | 'secondary' (coral).
+   Five motion variations play the same data. Keys 1–5 switch, Space plays,
+   R replays.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const DATA = {
+  kicker: 'Timeline',
+  title: 'How the internet grew up',
+  events: [
+    { year: 1969, title: 'ARPANET', text: 'Two university computers send the very first message.', art: 'link', accent: 'primary' },
+    { year: 1983, title: 'TCP/IP', text: 'One shared language lets separate networks join up.', art: 'network', accent: 'secondary' },
+    { year: 1991, title: 'World Wide Web', text: 'Tim Berners-Lee publishes the first website.', art: 'globe', accent: 'primary' },
+    { year: 2007, title: 'Smartphones', text: 'The internet moves into every pocket.', art: 'phone', accent: 'secondary' },
+    { year: 2023, title: '5.4 billion online', text: 'Two in three people now use the internet.', art: 'people', accent: 'primary' },
+  ],
+};
+
+/* ─── Motion helpers ───────────────────────────────────────────────────── */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = {
+  linear: (t) => t,
+  outCubic: (t) => 1 - Math.pow(1 - t, 3),
+  inOutCubic: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+  outBack: (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+  outExpo: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+};
+/** 0→1 progress of a window [start, start+dur] with easing. */
+const P = (t, start, dur, ease = E.outCubic) => ease(clamp((t - start) / dur));
+const fadeUp = (el, p, dy = 20) => { el.style.opacity = clamp(p, 0, 1); el.style.transform = `translateY(${(1 - p) * dy}px)`; };
+const ACC = { primary: '#2F7BFF', secondary: '#FF6F59' };
+const acc = (ev) => ACC[ev.accent] || ACC.primary;
+const accAlpha = (ev, a) => (ev.accent === 'secondary' ? `rgba(255,111,89,${a})` : `rgba(47,123,255,${a})`);
+
+/* ─── DOM helpers ──────────────────────────────────────────────────────── */
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'style') Object.assign(el.style, v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return el;
+}
+const px = (n) => `${n}px`;
+function splitWords(el, text) {
+  const parts = text.split(' ');
+  return parts.map((w, i) => { const s = h('span', { class: 'word' }, w); el.append(s); if (i < parts.length - 1) el.append(' '); return s; });
+}
+/** Letters wrapped in per-word masks, for "rise from a mask" reveals. */
+function splitLetters(el, text) {
+  const letters = [];
+  text.split(' ').forEach((w, i, arr) => {
+    const m = h('span', { class: 'mask' });
+    [...w].forEach((c) => { const s = h('span', { class: 'ch' }, c); m.append(s); letters.push(s); });
+    el.append(m);
+    if (i < arr.length - 1) el.append(' ');
+  });
+  return letters;
+}
+function header(stage) {
+  const k = h('div', { class: 'kicker' }, DATA.kicker);
+  const t = h('div', { class: 'htitle' }, DATA.title);
+  stage.append(h('div', { class: 'header' }, k, t));
+  return { k, t };
+}
+function headerUpdate(hd, t) { fadeUp(hd.k, P(t, 0, 0.5), 12); fadeUp(hd.t, P(t, 0.12, 0.7), 30); }
+
+/* ─── Images: real URL or built-in vector illustration ─────────────────── */
+let uid = 0;
+function artSVG(ev) {
+  const id = `g${uid++}`;
+  const A = acc(ev);
+  const B = ev.accent === 'secondary' ? ACC.primary : ACC.secondary;
+  const W = '#F8FAFC';
+  const D = '#0F172A';
+  const bg = `<defs>
+      <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E293B"/><stop offset="1" stop-color="${A}" stop-opacity=".5"/></linearGradient>
+      <radialGradient id="${id}r" cx=".8" cy=".15" r=".65"><stop offset="0" stop-color="${A}" stop-opacity=".55"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></radialGradient>
+      <pattern id="${id}p" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="${W}" fill-opacity=".08"/></pattern>
+    </defs>
+    <rect width="400" height="260" fill="${D}"/><rect width="400" height="260" fill="url(#${id}b)"/>
+    <rect width="400" height="260" fill="url(#${id}p)"/><rect width="400" height="260" fill="url(#${id}r)"/>`;
+  const monitor = (x, y) => `<rect x="${x}" y="${y}" width="84" height="58" rx="7" fill="${D}" stroke="${W}" stroke-width="4"/>
+      <rect x="${x + 12}" y="${y + 14}" width="40" height="7" rx="3" fill="${A}"/><rect x="${x + 12}" y="${y + 28}" width="58" height="6" rx="3" fill="${W}" fill-opacity=".25"/>
+      <path d="M${x + 42} ${y + 58} V${y + 74} M${x + 24} ${y + 76} H${x + 60}" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`;
+  let fg = '';
+  switch (ev.art) {
+    case 'link':
+      fg = monitor(62, 92) + monitor(254, 92) +
+        `<path d="M150 118 C 185 58, 215 58, 250 118" fill="none" stroke="${A}" stroke-width="4" stroke-dasharray="9 9" stroke-linecap="round"/>
+         <circle cx="200" cy="74" r="9" fill="${W}"/><circle cx="200" cy="74" r="18" fill="none" stroke="${W}" stroke-opacity=".35" stroke-width="3"/>`;
+      break;
+    case 'network': {
+      const N = [[86, 70], [170, 138], [118, 204], [262, 76], [316, 170], [226, 206]];
+      const L = [[0, 1], [1, 2], [1, 3], [3, 4], [1, 5], [5, 4], [0, 3], [2, 5]];
+      fg = L.map(([a, b]) => `<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="${A}" stroke-width="3.5" stroke-opacity=".85"/>`).join('') +
+        N.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === 1 ? 17 : 12}" fill="${i === 1 ? A : D}" stroke="${W}" stroke-width="4"/>`).join('');
+      break;
+    }
+    case 'globe':
+      fg = `<ellipse cx="200" cy="130" rx="128" ry="30" fill="none" stroke="${B}" stroke-width="3" stroke-dasharray="6 8" transform="rotate(-14 200 130)"/>
+        <circle cx="200" cy="130" r="80" fill="${A}" fill-opacity=".2" stroke="${W}" stroke-width="4"/>
+        <ellipse cx="200" cy="130" rx="34" ry="80" fill="none" stroke="${W}" stroke-width="3"/>
+        <line x1="120" y1="130" x2="280" y2="130" stroke="${W}" stroke-width="3"/>
+        <line x1="132" y1="92" x2="268" y2="92" stroke="${W}" stroke-width="3"/><line x1="132" y1="168" x2="268" y2="168" stroke="${W}" stroke-width="3"/>
+        <circle cx="318" cy="98" r="9" fill="${B}"/>`;
+      break;
+    case 'phone':
+      fg = `<rect x="148" y="26" width="104" height="208" rx="20" fill="${D}" stroke="${W}" stroke-width="4"/>
+        <rect x="166" y="56" width="68" height="14" rx="5" fill="${A}"/>
+        <rect x="166" y="80" width="68" height="8" rx="4" fill="${W}" fill-opacity=".25"/><rect x="166" y="96" width="48" height="8" rx="4" fill="${W}" fill-opacity=".25"/>
+        <rect x="166" y="120" width="30" height="30" rx="8" fill="${W}" fill-opacity=".18"/><rect x="204" y="120" width="30" height="30" rx="8" fill="${A}" fill-opacity=".7"/>
+        <rect x="166" y="158" width="30" height="30" rx="8" fill="${A}" fill-opacity=".45"/><rect x="204" y="158" width="30" height="30" rx="8" fill="${W}" fill-opacity=".18"/>
+        <line x1="184" y1="214" x2="216" y2="214" stroke="${W}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M282 72 a26 26 0 0 1 26 26 M282 52 a46 46 0 0 1 46 46" fill="none" stroke="${B}" stroke-width="4" stroke-linecap="round"/><circle cx="284" cy="96" r="5" fill="${B}"/>`;
+      break;
+    case 'people':
+    default: {
+      const person = (x, s, main) => `<circle cx="${x}" cy="${118 - s * 6}" r="${20 + s * 4}" fill="${main ? A : W}" fill-opacity="${main ? 1 : 0.22}" stroke="${W}" stroke-width="${main ? 4 : 3}"/>
+        <path d="M${x - 40 - s * 6} 214 Q${x - 40 - s * 6} ${152 - s * 6} ${x} ${152 - s * 6} Q${x + 40 + s * 6} ${152 - s * 6} ${x + 40 + s * 6} 214 Z" fill="${main ? A : W}" fill-opacity="${main ? 1 : 0.22}" stroke="${W}" stroke-width="${main ? 4 : 3}"/>`;
+      fg = person(118, 0, false) + person(282, 0, false) + person(200, 1, true) +
+        `<circle cx="66" cy="70" r="5" fill="${B}"/><circle cx="336" cy="58" r="7" fill="${B}" fill-opacity=".8"/><circle cx="350" cy="196" r="4" fill="${W}" fill-opacity=".5"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${bg}${fg}</svg>`;
+}
+function makeImage(ev, b, radius = 12) {
+  const inner = h('div', { class: 'art' });
+  if (ev.image) { const img = h('img', { alt: ev.title }); img.src = ev.image; inner.append(img); }
+  else inner.innerHTML = artSVG(ev);
+  const box = h('div', { class: 'img', style: { left: px(b.left), top: px(b.top), width: px(b.width), height: px(b.height), borderRadius: px(radius) } }, inner);
+  return { box, inner };
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   VARIATIONS — each has build(stage) → ctx and update(ctx, t). Everything is
+   computed from the time t, so the scrubber can jump anywhere.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const VARIANTS = [];
+
+/* 1 · DRAW & RISE ─────────────────────────────────────────────────────── */
+VARIANTS.push({
+  name: 'Draw & Rise',
+  desc: '<b>Build-up.</b> The line draws across, each node pops with a ripple, its image wipes up from the line, the year slides in, the title rises word by word and the text fades up. Then a light runs along the line and fills every node.',
+  duration: 9,
+  build(stage) {
+    const hd = header(stage);
+    const ev = DATA.events, n = ev.length, x0 = 230, x1 = 1690, sp = (x1 - x0) / (n - 1), LY = 730;
+    const base = h('div', { class: 'abs', style: { left: px(x0 - 70), top: px(LY - 2), width: px(x1 - x0 + 140), height: '4px', background: 'var(--border)', borderRadius: '2px', transformOrigin: '0 50%' } });
+    const fill = h('div', { class: 'abs', style: { left: px(x0), top: px(LY - 3), width: px(x1 - x0), height: '6px', borderRadius: '3px', transformOrigin: '0 50%', background: 'linear-gradient(90deg,var(--primary),var(--secondary))', boxShadow: '0 0 18px rgba(47,123,255,.6)' } });
+    const comet = h('div', { class: 'abs', style: { top: px(LY), width: '18px', height: '18px', margin: '-9px 0 0 -9px', borderRadius: '50%', background: '#fff', boxShadow: '0 0 26px 10px rgba(47,123,255,.75)' } });
+    stage.append(base, fill);
+    const items = ev.map((e, i) => {
+      const x = x0 + i * sp, W = 300;
+      const img = makeImage(e, { left: x - 150, top: 388, width: 300, height: 200 }, 14);
+      const stem = h('div', { class: 'abs', style: { left: px(x - 2), top: '594px', width: '4px', height: px(LY - 18 - 594), background: 'var(--border)', transformOrigin: '50% 100%' } });
+      const ring = h('div', { class: 'ring', style: { left: px(x), top: px(LY), borderColor: acc(e) } });
+      const node = h('div', { class: 'node', style: { left: px(x), top: px(LY), borderColor: acc(e) } });
+      const year = h('div', { class: 'abs year', style: { left: px(x - W / 2), top: px(LY + 34), width: px(W), textAlign: 'center', fontSize: '34px', fontWeight: 600, color: acc(e) } }, e.year);
+      const title = h('div', { class: 'abs', style: { left: px(x - W / 2), top: px(LY + 84), width: px(W), textAlign: 'center', fontSize: '30px', fontWeight: 700 } });
+      const words = splitWords(title, e.title);
+      const text = h('div', { class: 'abs', style: { left: px(x - W / 2 + 10), top: px(LY + 130), width: px(W - 20), textAlign: 'center', fontSize: '22px', lineHeight: 1.45, color: 'var(--text-muted)' } }, e.text);
+      stage.append(stem, img.box, ring, node, year, title, text);
+      return { x, e, img, stem, ring, node, year, words, text };
+    });
+    stage.append(comet);
+    return { hd, base, fill, comet, items, x0, x1 };
+  },
+  update(c, t) {
+    headerUpdate(c.hd, t);
+    c.base.style.transform = `scaleX(${P(t, 0.5, 1.4, E.inOutCubic)})`;
+    const fp = P(t, 4.6, 2.6, E.inOutCubic);
+    c.fill.style.transform = `scaleX(${fp})`;
+    c.fill.style.opacity = fp > 0 ? 1 : 0;
+    const cx = lerp(c.x0, c.x1, fp);
+    c.comet.style.left = px(cx);
+    c.comet.style.opacity = fp > 0 && fp < 1 ? 1 : 0;
+    c.items.forEach((it, i) => {
+      const s = 1.0 + i * 0.55;
+      const reached = fp > 0 && cx >= it.x - 1;
+      const near = fp > 0 && fp < 1 ? Math.max(0, 1 - Math.abs(cx - it.x) / 60) : 0;
+      it.node.style.transform = `scale(${P(t, s, 0.55, E.outBack) * (1 + 0.3 * near)})`;
+      it.node.style.background = reached ? acc(it.e) : 'var(--bg)';
+      const r = P(t, s + 0.15, 0.9);
+      it.ring.style.transform = `scale(${1 + r * 2.4})`;
+      it.ring.style.opacity = r > 0 && r < 1 ? (1 - r) * 0.85 : 0;
+      it.stem.style.transform = `scaleY(${P(t, s + 0.1, 0.35)})`;
+      const ip = P(t, s + 0.2, 0.8);
+      it.img.box.style.clipPath = `inset(${(1 - ip) * 100}% 0 0 0 round 14px)`;
+      it.img.box.style.transform = `translateY(${(1 - ip) * 40}px)`;
+      it.img.inner.style.transform = `scale(${1.3 - 0.3 * ip})`;
+      fadeUp(it.year, P(t, s + 0.3, 0.5), 16);
+      it.words.forEach((w, j) => fadeUp(w, P(t, s + 0.4 + j * 0.07, 0.5, E.outBack), 26));
+      fadeUp(it.text, P(t, s + 0.65, 0.6), 14);
+    });
+  },
+});
+
+/* 2 · FOCUS WALK ──────────────────────────────────────────────────────── */
+VARIANTS.push({
+  name: 'Focus Walk',
+  desc: '<b>Focus-and-fade.</b> The camera walks from event to event. The current one is large and sharp while the others shrink, dim and blur. Its image slowly zooms (Ken Burns), the text types out, and a giant outlined year changes in the background.',
+  duration: 13,
+  T: (k) => 1.0 + k * 2.3,
+  build(stage) {
+    const ev = DATA.events, n = ev.length, SP = 640, LY = 700;
+    const bigYear = h('div', { class: 'abs year', style: { left: 0, top: '170px', width: '1920px', textAlign: 'center', fontSize: '400px', fontWeight: 800, lineHeight: 1, color: 'transparent', webkitTextStroke: '2px rgba(148,163,184,.10)', fontFamily: 'var(--font)' } });
+    stage.append(bigYear);
+    const hd = header(stage);
+    const track = h('div', { class: 'abs', style: { left: 0, top: 0, width: '10px', height: '1080px' } });
+    const base = h('div', { class: 'abs', style: { left: px(-600), top: px(LY - 2), width: px((n - 1) * SP + 1200), height: '4px', background: 'var(--border)', borderRadius: '2px' } });
+    const fill = h('div', { class: 'abs', style: { left: 0, top: px(LY - 3), width: px((n - 1) * SP), height: '6px', borderRadius: '3px', transformOrigin: '0 50%', background: 'var(--primary)', boxShadow: '0 0 16px rgba(47,123,255,.6)' } });
+    track.append(base, fill);
+    const items = ev.map((e, i) => {
+      const x = i * SP;
+      const g = h('div', { class: 'abs', style: { left: px(x - 280), top: '290px', width: '560px', height: '720px', transformOrigin: `50% ${LY - 290}px` } });
+      const img = makeImage(e, { left: 20, top: 0, width: 520, height: 330 }, 16);
+      const halo = h('div', { class: 'ring', style: { left: '280px', top: px(LY - 290), borderColor: acc(e), width: '56px', height: '56px', margin: '-28px 0 0 -28px', borderWidth: '2px' } });
+      const node = h('div', { class: 'node', style: { left: '280px', top: px(LY - 290), borderColor: acc(e) } });
+      const year = h('div', { class: 'abs year', style: { left: 0, top: px(LY - 290 + 40), width: '560px', textAlign: 'center', fontSize: '28px', fontWeight: 600, color: acc(e) } }, e.year);
+      const title = h('div', { class: 'abs', style: { left: 0, top: px(LY - 290 + 84), width: '560px', textAlign: 'center', fontSize: '46px', fontWeight: 800, letterSpacing: '-.01em' } }, e.title);
+      const typed = h('span');
+      const caret = h('span', { class: 'caret' });
+      const text = h('div', { class: 'abs', style: { left: '20px', top: px(LY - 290 + 152), width: '520px', textAlign: 'center', fontSize: '27px', lineHeight: 1.45, color: 'var(--text-muted)' } }, typed, caret);
+      g.append(img.box, halo, node, year, title, text);
+      track.append(g);
+      return { e, g, img, halo, node, title, typed, caret };
+    });
+    stage.append(track);
+    return { hd, bigYear, track, fill, items, SP, n };
+  },
+  update(c, t) {
+    const T = this.T;
+    headerUpdate(c.hd, t);
+    const enter = P(t, 0.3, 0.7);
+    let pos = 0;
+    for (let k = 1; k < c.n; k++) pos += P(t, T(k), 0.85, E.inOutCubic);
+    c.track.style.transform = `translateX(${960 - pos * c.SP}px)`;
+    c.track.style.opacity = enter;
+    c.fill.style.transform = `scaleX(${pos / (c.n - 1)})`;
+    const cur = Math.round(pos);
+    c.bigYear.textContent = DATA.events[cur].year;
+    c.bigYear.style.opacity = enter * (1 - Math.min(1, Math.abs(pos - cur) * 2.4));
+    c.items.forEach((it, i) => {
+      const d = Math.min(1, Math.abs(i - pos));
+      it.g.style.transform = `scale(${1 - 0.28 * d})`;
+      it.g.style.opacity = 1 - 0.72 * d;
+      it.g.style.filter = d > 0.01 ? `blur(${d * 5}px)` : 'none';
+      const kb = P(t, T(i), 3.2, E.linear);
+      it.img.inner.style.transform = `scale(${1.22 - 0.18 * kb}) translateX(${-14 * kb}px)`;
+      const on = pos >= i - 0.02 && t >= T(0);
+      it.node.style.background = on ? acc(it.e) : 'var(--bg)';
+      const isCur = i === cur && on;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+      it.halo.style.opacity = isCur ? 0.25 + 0.35 * pulse : 0;
+      it.halo.style.transform = `scale(${1 + 0.25 * pulse})`;
+      const full = it.e.text;
+      let shown = 0;
+      if (i < cur) shown = full.length;
+      else if (i === cur) shown = Math.floor(full.length * P(t, T(i) + 0.45, 1.2, E.linear));
+      it.typed.textContent = full.slice(0, shown);
+      const typing = i === cur && shown < full.length && t > T(i) + 0.3;
+      it.caret.style.opacity = i === cur && (typing || Math.floor(t * 2.5) % 2 === 0) && t > T(i) + 0.3 ? 1 : 0;
+      fadeUp(it.title, i <= cur ? P(t, T(i) + 0.1, 0.55, E.outBack) : 0.55, 18);
+    });
+  },
+});
+
+/* 3 · CARD DECK ───────────────────────────────────────────────────────── */
+VARIANTS.push({
+  name: 'Card Deck',
+  desc: '<b>Card deck, vertical.</b> A vertical spine fills downwards. Each event arrives as a card sliding in on top of the deck while older cards step back behind it. The image flips open in 3D and the year chip, title and text slide in after it.',
+  duration: 11.5,
+  T: (k) => 0.9 + k * 1.9,
+  build(stage) {
+    const hd = header(stage);
+    const ev = DATA.events, n = ev.length, SX = 330, Y0 = 290, SPY = 150;
+    const spine = h('div', { class: 'abs', style: { left: px(SX - 2), top: px(Y0 - 40), width: '4px', height: px((n - 1) * SPY + 80), background: 'var(--border)', borderRadius: '2px', transformOrigin: '50% 0' } });
+    const fill = h('div', { class: 'abs', style: { left: px(SX - 3), top: px(Y0 - 40), width: '6px', height: '0px', borderRadius: '3px', background: 'linear-gradient(180deg,var(--primary),var(--secondary))', boxShadow: '0 0 16px rgba(47,123,255,.55)' } });
+    stage.append(spine, fill);
+    const nodes = ev.map((e, i) => {
+      const y = Y0 + i * SPY;
+      const node = h('div', { class: 'node', style: { left: px(SX), top: px(y), borderColor: acc(e) } });
+      const ring = h('div', { class: 'ring', style: { left: px(SX), top: px(y), borderColor: acc(e) } });
+      const yr = h('div', { class: 'abs year', style: { left: '96px', top: px(y - 20), width: px(SX - 140), textAlign: 'right', fontSize: '32px', fontWeight: 600 } }, e.year);
+      const lbl = h('div', { class: 'abs', style: { left: px(SX + 36), top: px(y - 14), fontSize: '20px', fontWeight: 600, color: 'var(--text-muted)', whiteSpace: 'nowrap' } }, e.title);
+      stage.append(ring, node, yr, lbl);
+      return { e, node, ring, yr, lbl, y };
+    });
+    const cards = ev.map((e, i) => {
+      const card = h('div', { class: 'abs', style: { left: '640px', top: '300px', width: '1180px', height: '520px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '22px', boxShadow: '0 30px 70px rgba(0,0,0,.55)', overflow: 'hidden', transformOrigin: '50% 0', zIndex: 10 + i } });
+      const img = makeImage(e, { left: 0, top: 0, width: 500, height: 520 }, 0);
+      img.box.style.transformOrigin = '0 50%';
+      img.box.style.boxShadow = 'none';
+      const chip = h('div', { class: 'abs year', style: { left: '556px', top: '70px', padding: '8px 16px', borderRadius: '999px', fontSize: '24px', fontWeight: 600, color: acc(e), background: accAlpha(e, 0.14), border: `1px solid ${accAlpha(e, 0.45)}` } }, e.year);
+      const title = h('div', { class: 'abs', style: { left: '556px', top: '140px', width: '570px', fontSize: '60px', fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.1 } });
+      const words = splitWords(title, e.title);
+      const text = h('div', { class: 'abs', style: { left: '556px', top: '300px', width: '560px', fontSize: '30px', lineHeight: 1.5, color: 'var(--text-muted)' } }, e.text);
+      const step = h('div', { class: 'abs year', style: { left: '556px', top: '448px', fontSize: '18px', letterSpacing: '.12em', color: 'var(--text-muted)' } }, `STEP ${i + 1} OF ${n}`);
+      card.append(img.box, chip, title, text, step);
+      stage.append(card);
+      return { e, card, img, chip, words, text, step };
+    });
+    return { hd, spine, fill, nodes, cards, n, Y0, SPY };
+  },
+  update(c, t) {
+    const T = this.T;
+    headerUpdate(c.hd, t);
+    c.spine.style.transform = `scaleY(${P(t, 0.3, 0.9, E.inOutCubic)})`;
+    let pos = -1;
+    for (let k = 0; k < c.n; k++) pos += P(t, T(k), 0.85, E.inOutCubic);
+    const fillTo = c.Y0 + pos * c.SPY;
+    c.fill.style.height = px(Math.max(0, fillTo - (c.Y0 - 40)));
+    const cur = Math.round(pos);
+    c.nodes.forEach((nd, i) => {
+      const on = pos >= i - 0.02;
+      const pop = P(t, 0.4 + i * 0.08, 0.45, E.outBack);
+      const hit = P(t, T(i) + 0.55, 0.45, E.outBack);
+      nd.node.style.transform = `scale(${pop * (1 + 0.25 * Math.sin(Math.PI * clamp(hit)))})`;
+      nd.node.style.background = on ? acc(nd.e) : 'var(--bg)';
+      const r = (t - T(i) - 0.6) % 1.6 / 1.2;
+      nd.ring.style.opacity = i === cur && on && r >= 0 && r <= 1 ? (1 - r) * 0.8 : 0;
+      nd.ring.style.transform = `scale(${1 + clamp(r) * 2})`;
+      nd.yr.style.opacity = pop * (on ? 1 : 0.35);
+      nd.yr.style.color = i === cur && on ? acc(nd.e) : 'var(--text)';
+      nd.lbl.style.opacity = pop * (on ? (i === cur ? 1 : 0.6) : 0.25);
+    });
+    c.cards.forEach((cd, k) => {
+      const arrive = P(t, T(k), 0.85, E.outCubic);
+      let depth = 0;
+      for (let j = k + 1; j < c.n; j++) depth += P(t, T(j), 0.85, E.inOutCubic);
+      const vis = depth > 2.6 ? Math.max(0, 3.6 - depth) : 1;
+      cd.card.style.opacity = arrive * vis;
+      cd.card.style.transform = `translate(${(1 - arrive) * 820}px, ${-depth * 40}px) rotate(${(1 - arrive) * 7}deg) scale(${1 - Math.min(depth, 3) * 0.06})`;
+      cd.card.style.filter = depth > 0.01 ? `brightness(${1 - Math.min(depth, 3) * 0.22})` : 'none';
+      const q = P(t, T(k) + 0.2, 0.8, E.outCubic);
+      cd.img.box.style.transform = `perspective(1400px) rotateY(${(1 - q) * -80}deg)`;
+      cd.img.box.style.opacity = clamp(q * 1.5);
+      cd.img.inner.style.transform = `scale(${1.15 - 0.15 * P(t, T(k) + 0.2, 2.5, E.linear)})`;
+      const slide = (el, p) => { el.style.opacity = clamp(p); el.style.transform = `translateX(${(1 - p) * 40}px)`; };
+      slide(cd.chip, P(t, T(k) + 0.35, 0.5));
+      cd.words.forEach((w, j) => fadeUp(w, P(t, T(k) + 0.45 + j * 0.06, 0.5, E.outBack), 30));
+      slide(cd.text, P(t, T(k) + 0.7, 0.6));
+      slide(cd.step, P(t, T(k) + 0.85, 0.5));
+    });
+  },
+});
+
+/* 4 · ZIGZAG BOUNCE ───────────────────────────────────────────────────── */
+VARIANTS.push({
+  name: 'Zigzag Bounce',
+  desc: '<b>Playful, alternating.</b> Events alternate above and below the line. Each node ring draws itself, then fills with a bounce. The round image opens with a spinning iris, the title bounces in, and the text sharpens from a blur. When all are in, a comet loops along the line and lights each node as it passes.',
+  duration: 10,
+  build(stage) {
+    const hd = header(stage);
+    const ev = DATA.events, n = ev.length, x0 = 230, x1 = 1690, sp = (x1 - x0) / (n - 1), LY = 610;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', '1920'); svg.setAttribute('height', '1080');
+    svg.style.position = 'absolute'; svg.style.left = '0'; svg.style.top = '0'; svg.style.overflow = 'visible';
+    const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); svg.append(el); return el; };
+    const L = (x1 - x0) + 240;
+    const line = mk('path', { d: `M ${x0 - 120} ${LY} H ${x1 + 120}`, stroke: '#334155', 'stroke-width': 4, 'stroke-linecap': 'round', fill: 'none', 'stroke-dasharray': L, 'stroke-dashoffset': L });
+    const comet = mk('circle', { cx: 0, cy: LY, r: 9, fill: '#fff' });
+    comet.style.filter = 'drop-shadow(0 0 12px rgba(47,123,255,.95)) drop-shadow(0 0 4px #fff)';
+    stage.append(svg);
+    const CIRC = 2 * Math.PI * 18;
+    const items = ev.map((e, i) => {
+      const x = x0 + i * sp, up = i % 2 === 0, W = 300;
+      const halo = mk('circle', { cx: x, cy: LY, r: 30, fill: acc(e), 'fill-opacity': 0 });
+      const ring = mk('circle', { cx: x, cy: LY, r: 18, fill: '#0F172A', stroke: acc(e), 'stroke-width': 4, 'stroke-dasharray': CIRC, 'stroke-dashoffset': CIRC, transform: `rotate(-90 ${x} ${LY})` });
+      const dot = mk('circle', { cx: x, cy: LY, r: 0, fill: acc(e) });
+      const stemTop = up ? LY - 78 : LY + 20;
+      const stem = h('div', { class: 'abs', style: { left: px(x - 2), top: px(stemTop), width: '4px', height: '58px', background: acc(e), opacity: 0.6, borderRadius: '2px', transformOrigin: up ? '50% 100%' : '50% 0' } });
+      const blockTop = up ? LY - 78 - 300 : LY + 78;
+      const img = makeImage(e, { left: x - 85, top: blockTop, width: 170, height: 170 }, 85);
+      img.box.style.boxShadow = `0 0 0 4px ${accAlpha(e, 0.5)}, 0 18px 40px rgba(0,0,0,.45)`;
+      const title = h('div', { class: 'abs', style: { left: px(x - W / 2), top: px(blockTop + 186), width: px(W), textAlign: 'center', fontSize: '30px', fontWeight: 800, transformOrigin: '50% 50%' } }, e.title);
+      const text = h('div', { class: 'abs', style: { left: px(x - W / 2 + 6), top: px(blockTop + 232), width: px(W - 12), textAlign: 'center', fontSize: '21px', lineHeight: 1.45, color: 'var(--text-muted)' } }, e.text);
+      const pill = h('div', { class: 'abs year', style: { left: px(x - 60), top: px(up ? LY + 34 : LY - 34 - 42), width: '120px', height: '42px', lineHeight: '42px', textAlign: 'center', borderRadius: '999px', fontSize: '22px', fontWeight: 600, color: '#fff', background: acc(e) } }, e.year);
+      stage.append(stem, img.box, title, text, pill);
+      return { x, e, up, halo, ring, dot, stem, img, title, text, pill };
+    });
+    return { hd, line, L, comet, items, x0, x1, CIRC };
+  },
+  update(c, t) {
+    headerUpdate(c.hd, t);
+    c.line.setAttribute('stroke-dashoffset', c.L * (1 - P(t, 0.4, 1.6, E.inOutCubic)));
+    const start = 5.2, period = 2.4;
+    const run = t >= start;
+    const cp = run ? ((t - start) % period) / period : 0;
+    const cx = lerp(c.x0 - 120, c.x1 + 120, E.inOutCubic(cp));
+    c.comet.setAttribute('cx', cx);
+    c.comet.setAttribute('opacity', run ? Math.sin(Math.PI * cp) : 0);
+    c.items.forEach((it, i) => {
+      const s = 1.0 + i * 0.6;
+      it.ring.setAttribute('stroke-dashoffset', c.CIRC * (1 - P(t, s, 0.4, E.inOutCubic)));
+      it.dot.setAttribute('r', 9 * P(t, s + 0.3, 0.45, E.outBack));
+      const near = run ? Math.max(0, 1 - Math.abs(cx - it.x) / 70) : 0;
+      it.halo.setAttribute('fill-opacity', near * 0.45);
+      it.halo.setAttribute('r', 22 + near * 14);
+      it.stem.style.transform = `scaleY(${P(t, s + 0.3, 0.3)})`;
+      const ip = P(t, s + 0.45, 0.65, E.outCubic);
+      it.img.box.style.clipPath = `circle(${ip * 72}% at 50% 50%)`;
+      it.img.box.style.transform = `rotate(${(1 - ip) * -25}deg)`;
+      it.img.inner.style.transform = `scale(${1.35 - 0.35 * ip}) rotate(${(1 - ip) * 25}deg)`;
+      const tp = P(t, s + 0.6, 0.6, E.outBack);
+      it.title.style.opacity = clamp(tp * 1.4);
+      it.title.style.transform = `scale(${lerp(0.5, 1, tp)})`;
+      const bp = P(t, s + 0.78, 0.6);
+      it.text.style.opacity = bp;
+      it.text.style.filter = bp < 1 ? `blur(${(1 - bp) * 10}px)` : 'none';
+      const pp = P(t, s + 0.35, 0.5, E.outBack);
+      it.pill.style.opacity = clamp(pp);
+      it.pill.style.transform = `translateY(${(1 - pp) * (it.up ? -14 : 14)}px) scale(${lerp(0.6, 1, pp) * (1 + near * 0.12)})`;
+    });
+  },
+});
+
+/* 5 · CINEMATIC PAN ───────────────────────────────────────────────────── */
+VARIANTS.push({
+  name: 'Cinematic Pan',
+  desc: '<b>Full-screen, cinematic.</b> Each event is a full-screen scene. The camera pans between them while the image drifts in parallax and slowly zooms. A giant year counter rolls from one date to the next, title letters rise out of a mask, the text un-blurs, and a mini-timeline at the bottom tracks where we are.',
+  duration: 14.2,
+  S: (k) => k * 2.7,
+  build(stage) {
+    const ev = DATA.events, n = ev.length;
+    const track = h('div', { class: 'abs', style: { left: 0, top: 0, width: px(n * 1920), height: '1080px' } });
+    const scenes = ev.map((e, i) => {
+      const sc = h('div', { class: 'abs', style: { left: px(i * 1920), top: 0, width: '1920px', height: '1080px', overflow: 'hidden' } });
+      const art = h('div', { class: 'abs', style: { left: '300px', top: '-60px', width: '1900px', height: '1200px' } });
+      art.innerHTML = e.image ? '' : artSVG(e);
+      if (e.image) { const img = h('img', { alt: e.title, style: { width: '100%', height: '100%', objectFit: 'cover' } }); img.src = e.image; art.append(img); }
+      const svg = art.querySelector('svg'); if (svg) { svg.style.width = '100%'; svg.style.height = '100%'; }
+      const shade = h('div', { class: 'abs', style: { inset: 0, background: 'linear-gradient(90deg, rgba(15,23,42,.97) 0%, rgba(15,23,42,.88) 36%, rgba(15,23,42,.25) 72%, rgba(15,23,42,.45) 100%)' } });
+      const title = h('div', { class: 'abs', style: { left: '140px', top: '560px', width: '900px', fontSize: '86px', fontWeight: 800, letterSpacing: '-.025em', lineHeight: 1.08 } });
+      const letters = splitLetters(title, e.title);
+      const text = h('div', { class: 'abs', style: { left: '144px', top: '680px', width: '760px', fontSize: '36px', lineHeight: 1.4, color: 'var(--text-muted)' } }, e.text);
+      sc.append(art, shade, title, text);
+      track.append(sc);
+      return { e, art, letters, text };
+    });
+    stage.append(track);
+    const kick = h('div', { class: 'abs kicker', style: { left: '96px', top: '64px' } }, `${DATA.kicker} · ${DATA.title}`);
+    const year = h('div', { class: 'abs year', style: { left: '128px', top: '250px', fontSize: '230px', fontWeight: 800, lineHeight: 1, fontFamily: 'var(--font)', letterSpacing: '-.04em' } }, ev[0].year);
+    const bar = h('div', { class: 'abs', style: { left: '140px', top: '500px', width: '120px', height: '8px', borderRadius: '4px', background: acc(ev[0]), transformOrigin: '0 50%' } });
+    const MX0 = 360, MX1 = 1560, MY = 990;
+    const mline = h('div', { class: 'abs', style: { left: px(MX0), top: px(MY - 2), width: px(MX1 - MX0), height: '4px', borderRadius: '2px', background: 'rgba(148,163,184,.35)' } });
+    const mfill = h('div', { class: 'abs', style: { left: px(MX0), top: px(MY - 2), width: px(MX1 - MX0), height: '4px', borderRadius: '2px', background: 'var(--primary)', transformOrigin: '0 50%' } });
+    stage.append(kick, year, bar, mline, mfill);
+    const mnodes = ev.map((e, i) => {
+      const x = lerp(MX0, MX1, i / (n - 1));
+      const d = h('div', { class: 'node', style: { left: px(x), top: px(MY), width: '20px', height: '20px', margin: '-10px 0 0 -10px', borderWidth: '3px', borderColor: acc(e) } });
+      const l = h('div', { class: 'abs year', style: { left: px(x - 60), top: px(MY + 18), width: '120px', textAlign: 'center', fontSize: '18px', color: 'var(--text-muted)' } }, e.year);
+      stage.append(d, l);
+      return { e, x, d, l };
+    });
+    const marker = h('div', { class: 'abs', style: { top: px(MY), width: '34px', height: '34px', margin: '-17px 0 0 -17px', borderRadius: '50%', border: '3px solid #fff', boxShadow: '0 0 20px rgba(255,255,255,.5)' } });
+    stage.append(marker);
+    return { track, scenes, kick, year, bar, mfill, mnodes, marker, n, MX0, MX1 };
+  },
+  update(c, t) {
+    const S = this.S, ev = DATA.events;
+    const intro = P(t, 0, 0.8);
+    let pos = 0;
+    for (let k = 1; k < c.n; k++) pos += P(t, S(k), 1.0, E.inOutCubic);
+    c.track.style.transform = `translateX(${-pos * 1920}px)`;
+    c.track.style.opacity = intro;
+    fadeUp(c.kick, P(t, 0.1, 0.6), 12);
+    c.scenes.forEach((sc, i) => {
+      const kb = P(t, Math.max(0, S(i) - 1), 4.2, E.linear);
+      sc.art.style.transform = `translateX(${-(i - pos) * 1920 * 0.42}px) scale(${1.04 + 0.1 * kb})`;
+      const A = i === 0 ? 0.6 : S(i) + 0.7;
+      sc.letters.forEach((l, j) => { const p = P(t, A + j * 0.028, 0.55, E.outCubic); l.style.transform = `translateY(${(1 - p) * 110}%)`; });
+      const tp = P(t, A + 0.45, 0.7);
+      sc.text.style.opacity = tp;
+      sc.text.style.filter = tp < 1 ? `blur(${(1 - tp) * 12}px)` : 'none';
+    });
+    const k = Math.min(c.n - 1, Math.floor(pos)), f = pos - k;
+    const y = k >= c.n - 1 ? ev[c.n - 1].year : Math.round(lerp(ev[k].year, ev[k + 1].year, f));
+    c.year.textContent = y;
+    const yIn = P(t, 0.25, 0.7, E.outBack);
+    c.year.style.opacity = clamp(yIn);
+    c.year.style.transform = `translateY(${(1 - yIn) * 40}px)`;
+    c.year.style.filter = f > 0.001 && f < 0.999 ? `blur(${Math.sin(Math.PI * f) * 5}px)` : 'none';
+    const curEv = ev[Math.round(pos)];
+    c.bar.style.background = acc(curEv);
+    c.bar.style.transform = `scaleX(${P(t, 0.5, 0.6) * (1 - 0.6 * Math.sin(Math.PI * f))})`;
+    c.mfill.style.transform = `scaleX(${pos / (c.n - 1)})`;
+    c.mnodes.forEach((m, i) => {
+      const on = pos >= i - 0.02;
+      m.d.style.background = on ? acc(m.e) : 'var(--bg)';
+      m.l.style.color = Math.round(pos) === i ? '#fff' : 'var(--text-muted)';
+    });
+    c.marker.style.left = px(lerp(c.MX0, c.MX1, pos / (c.n - 1)));
+    c.marker.style.opacity = intro;
+  },
+});
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Player
+   ═══════════════════════════════════════════════════════════════════════════ */
+const stage = document.getElementById('stage');
+const wrap = document.getElementById('wrap');
+const viewport = document.getElementById('viewport');
+const tabsEl = document.getElementById('tabs');
+const descEl = document.getElementById('desc');
+const playBtn = document.getElementById('play');
+const scrub = document.getElementById('scrub');
+const timeEl = document.getElementById('time');
+const loopEl = document.getElementById('loop');
+const HOLD = 1.5; // seconds held on the last frame before looping
+
+let current = 0, ctx = null, t = 0, playing = true, last = null;
+
+VARIANTS.forEach((v, i) => {
+  const b = h('button', { class: 'tab' }, `${i + 1} · ${v.name}`);
+  b.onclick = () => load(i);
+  tabsEl.append(b);
+});
+
+function load(i) {
+  current = i;
+  stage.innerHTML = '';
+  ctx = VARIANTS[i].build(stage);
+  t = 0; playing = true; last = null;
+  [...tabsEl.children].forEach((b, j) => b.classList.toggle('on', j === i));
+  descEl.innerHTML = VARIANTS[i].desc;
+  render();
+}
+function render() {
+  const v = VARIANTS[current];
+  v.update(ctx, Math.min(t, v.duration));
+  scrub.value = Math.round((Math.min(t, v.duration) / v.duration) * 1000);
+  timeEl.textContent = `${Math.min(t, v.duration).toFixed(1)}s / ${v.duration.toFixed(1)}s`;
+  playBtn.textContent = playing ? '❚❚' : '▶';
+}
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (playing) {
+    t += dt;
+    const d = VARIANTS[current].duration;
+    if (t >= d + HOLD) { if (loopEl.checked) t = 0; else { t = d; playing = false; } }
+    render();
+  }
+  requestAnimationFrame(frame);
+}
+function fit() {
+  const r = viewport.getBoundingClientRect();
+  const s = Math.min((r.width - 32) / 1920, (r.height - 32) / 1080);
+  wrap.style.width = px(1920 * s);
+  wrap.style.height = px(1080 * s);
+  stage.style.transform = `scale(${s})`;
+}
+playBtn.onclick = () => { playing = !playing; last = null; if (playing && t >= VARIANTS[current].duration) t = 0; render(); };
+document.getElementById('replay').onclick = () => { t = 0; playing = true; last = null; render(); };
+scrub.oninput = () => { playing = false; t = (scrub.value / 1000) * VARIANTS[current].duration; render(); };
+window.addEventListener('keydown', (e) => {
+  if (e.key >= '1' && e.key <= String(VARIANTS.length)) load(Number(e.key) - 1);
+  else if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+  else if (e.key === 'r' || e.key === 'R') document.getElementById('replay').click();
+});
+window.addEventListener('resize', fit);
+fit();
+load(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

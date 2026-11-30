@@ -1,0 +1,124 @@
+/* Timeline Motion — shared app chrome + stage tokens.
+   Tokens mirror src/theme/theme.ts so the HTML templates match the Remotion components. */
+:root {
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --raised: #273449;
+  --primary: #2F7BFF;
+  --secondary: #FF6F59;
+  --muted: #475569;
+  --border: #334155;
+  --text: #F8FAFC;
+  --text-muted: #94A3B8;
+  --positive: #34D399;
+  --chrome: #0B1120;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 16px;
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-raised: 0 20px 48px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--chrome);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; color: inherit; }
+
+/* ── App bar ───────────────────────────────────────────── */
+.app-bar {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+}
+.app-bar a.back { color: var(--text-muted); text-decoration: none; font-size: 14px; }
+.app-bar a.back:hover { color: var(--text); }
+.app-bar h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.app-bar .variants { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.app-bar .variants a {
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; text-decoration: none;
+  color: var(--text-muted); border: 1px solid var(--border);
+}
+.app-bar .variants a.on { color: var(--text); background: var(--primary); border-color: var(--primary); }
+
+/* ── Layout ────────────────────────────────────────────── */
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 360px; height: calc(100% - 57px); }
+.preview { display: flex; flex-direction: column; gap: 12px; padding: 20px; min-width: 0; overflow: auto; }
+.viewport {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: 12px; background: var(--bg); box-shadow: var(--shadow-raised);
+}
+.stage {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+  transform-origin: 0 0; overflow: hidden; background: var(--bg);
+  font-family: var(--font); color: var(--text);
+}
+.stage * { will-change: auto; }
+
+/* ── Transport ─────────────────────────────────────────── */
+.controls { display: flex; align-items: center; gap: 12px; }
+.controls button {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface); cursor: pointer; display: grid; place-items: center;
+}
+.controls button:hover { border-color: var(--primary); }
+.controls button svg { width: 16px; height: 16px; fill: currentColor; }
+.controls input[type=range] { flex: 1; accent-color: var(--primary); }
+.controls .time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--text-muted); min-width: 92px; text-align: right; }
+.hint { font-size: 12px; color: var(--text-muted); margin: 0; }
+
+/* ── Editor panel ──────────────────────────────────────── */
+.editor { border-left: 1px solid var(--border); overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.editor h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin: 0; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 12px; color: var(--text-muted); }
+.field input, .field textarea, .item input, .item textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; font-size: 14px; resize: vertical;
+}
+.field input:focus, .item input:focus, .item textarea:focus { outline: none; border-color: var(--primary); }
+
+.items { display: flex; flex-direction: column; gap: 12px; }
+.item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.item-head { display: flex; align-items: center; gap: 8px; }
+.item-head .num { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.item-head .tools { margin-left: auto; display: flex; gap: 4px; }
+.item-head .tools button {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; cursor: pointer; font-size: 13px; line-height: 1;
+}
+.item-head .tools button:hover { border-color: var(--primary); }
+.item-head .tools button:disabled { opacity: .3; cursor: default; }
+.thumb {
+  height: 96px; border-radius: 8px; background: var(--bg) center / cover no-repeat;
+  position: relative; overflow: hidden; border: 1px dashed var(--border);
+}
+.thumb .upload {
+  position: absolute; inset: auto 6px 6px auto; padding: 4px 10px; border-radius: 6px;
+  background: rgba(15, 23, 42, .85); font-size: 12px; cursor: pointer;
+}
+.thumb .upload input { display: none; }
+.thumb.drag { border-color: var(--primary); }
+
+.btn {
+  padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); cursor: pointer; font-size: 14px; font-weight: 500;
+}
+.btn.primary { background: var(--primary); border-color: var(--primary); }
+.btn:hover { filter: brightness(1.1); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ── Embed mode (gallery thumbnails) ───────────────────── */
+body.embed { background: var(--bg); overflow: hidden; }
+body.embed .app-bar, body.embed .editor, body.embed .controls, body.embed .hint { display: none; }
+body.embed .app { display: block; height: 100%; }
+body.embed .preview { padding: 0; height: 100%; overflow: hidden; }
+body.embed .viewport { border-radius: 0; box-shadow: none; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; height: auto; }
+  .preview { padding: 16px; }
+  .editor { border-left: 0; border-top: 1px solid var(--border); padding: 16px; }
+}

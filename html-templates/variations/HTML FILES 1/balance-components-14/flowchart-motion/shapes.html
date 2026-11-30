@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flowchart · shape library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../process-steps-motion/themes.css">
+<link rel="stylesheet" href="flow-fx.css">
+<style>
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 48px 24px 72px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  h1 { margin: 8px 0; font-size: 40px; letter-spacing: -.02em; }
+  h2 { margin: 40px 0 6px; font-size: 24px; } h2 + p { margin: 0 0 18px; color: var(--text-muted); }
+  .lead { margin: 0 0 20px; color: var(--text-muted); max-width: 860px; line-height: 1.6; }
+  .themes-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+  .themes-bar button { display: inline-flex; align-items: center; gap: 9px; padding: 7px 16px 7px 8px; border-radius: 999px; font-size: 14px; cursor: pointer; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); }
+  .themes-bar button i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); display: inline-block; }
+  .themes-bar button.on { color: var(--text); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .shape { position: relative; height: 200px; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, var(--surface)); }
+  .shape .fc-node { position: relative; }
+  .meta { padding: 14px 18px 18px; display: grid; gap: 6px; }
+  .meta b { font-size: 17px; } .meta code { font: 600 13px/1 ui-monospace, Menlo, monospace; color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); padding: 4px 8px; border-radius: 6px; justify-self: start; }
+  .meta p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+  pre.how { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; font: 13px/1.6 ui-monospace, Menlo, monospace; overflow: auto; color: var(--text); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Flowchart · shape library</div>
+    <h1>Every shape the flowchart can draw</h1>
+    <p class="lead">Set a node's <b>Node type</b> in the editor, or <code>kind</code> in the data, to any key below. Classic flowchart symbols and technical parts are built in; the dev team can add more with <code>FlowShapes.add()</code> and they appear here, in the editor list and in the LLM catalog automatically.</p>
+    <nav class="themes-bar" id="themes" aria-label="Theme"></nav>
+    <div id="groups"></div>
+    <h2>Add your own shape</h2>
+    <p>Put this in a file loaded after <code>flow-shapes.js</code> and before <code>flow-fx.js</code>.</p>
+<pre class="how">FlowShapes.add('kafka', {
+  label: 'Event stream', group: 'tech', tone: 'var(--secondary)', icon: 'activity',
+  use: 'An ordered stream of events that many services read from',
+  d: (w, h) =&gt; FlowShapes.path.rect(w, h, 12),              // outline inside the node box (0..w, 0..h)
+  decor: (w, h) =&gt; `M ${w - 40} 14 V ${h - 14}`,             // optional inner lines
+  text: { l: 0.06, r: 0.18 },                                // optional text insets
+});
+// then in the data:  { "title": "Order events", "detail": "4", "kind": "kafka" }
+// the LLM's menu:    FlowShapes.catalog()  →  [{ kind, label, group, use }, …]</pre>
+  </div>
+<script src="../../process-steps-motion/themes.js"></script><script src="../../process-steps-motion/steps-core.js"></script><script src="../../27-11-2026/springs.js"></script>
+<script src="flow-shapes.js"></script><script src="flow-fx.js"></script>
+<script>
+(function () {
+  var NAMES = { basic: ['Basic flowchart symbols', 'The classic symbols (ISO 5807 style): use them for any process, rule or algorithm.'], tech: ['Technical parts', 'Systems and services: use them to explain how software works.'], custom: ['Custom shapes', 'Shapes added by the dev team with FlowShapes.add().'] };
+  var host = document.getElementById('groups'), all = Object.values(window.FlowShapes.shapes), groups = {};
+  all.forEach(function (s) { (groups[s.group] = groups[s.group] || []).push(s); });
+  Object.keys(groups).forEach(function (g) {
+    var nm = NAMES[g] || [g, ''];
+    host.insertAdjacentHTML('beforeend', '<h2>' + nm[0] + ' <span style="color:var(--text-muted);font-weight:500">· ' + groups[g].length + '</span></h2><p>' + nm[1] + '</p><div class="grid" data-g="' + g + '"></div>');
+    var grid = host.querySelector('[data-g="' + g + '"]');
+    groups[g].forEach(function (s) {
+      var name = s.label || (s.key === 'process' ? 'Process' : s.key === 'decision' ? 'Decision' : s.key);
+      var card = document.createElement('div'); card.className = 'card';
+      card.innerHTML = '<div class="shape"></div><div class="meta"><b>' + name + '</b><code>kind: "' + s.key + '"</code><p>' + (s.use || '') + '</p></div>';
+      var node = window.FlowFX.shapeNode(s.key, s.square ? 'A' : s.key === 'decision' ? 'Payment OK?' : name);
+      card.querySelector('.shape').appendChild(node);
+      grid.appendChild(card);
+    });
+  });
+  // theme bar (same as the index pages)
+  var THEMES = window.TIMELINE_THEMES || [], KEY = 'timeline-motion-theme-v1', saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage unavailable */ }
+  var cur = THEMES.filter(function (t) { return t.id === (saved || window.TIMELINE_DEFAULT_THEME); })[0] || THEMES[0], bar = document.getElementById('themes');
+  bar.innerHTML = THEMES.map(function (t) { return '<button data-id="' + t.id + '"><i style="background:linear-gradient(135deg,' + t.swatch[1] + ' 50%,' + t.swatch[0] + ' 50%)"></i>' + t.label + '</button>'; }).join('');
+  function apply() { document.documentElement.dataset.theme = cur.id; [].forEach.call(bar.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.id === cur.id); }); try { localStorage.setItem(KEY, cur.id); } catch (e) { /* storage unavailable */ } }
+  bar.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; cur = THEMES.filter(function (t) { return t.id === b.dataset.id; })[0] || cur; apply(); };
+  apply();
+})();
+</script>
+</body>
+</html>

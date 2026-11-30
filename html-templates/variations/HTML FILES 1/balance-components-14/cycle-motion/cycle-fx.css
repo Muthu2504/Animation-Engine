@@ -1,0 +1,52 @@
+/* Cycle — stage styles shared by the six variants. Colours come from ../../process-steps-motion/themes.css. */
+.cy-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+
+/* Stage disc: tinted by the stage's tone, icon in the tone; --a (0..1) turns it solid with a glow ring. */
+.cy-disc { position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-radius: 50%; display: grid; place-items: center; color: var(--t);
+  background: color-mix(in srgb, var(--t) 13%, var(--surface)); border: 3px solid var(--t);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--t) 20%, transparent); }
+.cy-disc .cy-fill { position: absolute; inset: -3px; border-radius: 50%; background: var(--t); opacity: 0; }
+.cy-disc .cy-glow { position: absolute; inset: -3px; border-radius: 50%; opacity: 0;
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--t) 18%, transparent), 0 16px 48px color-mix(in srgb, var(--t) 50%, transparent); }
+.cy-disc .cy-ic { position: relative; display: grid; place-items: center; }
+.cy-disc .cy-ic b { font-size: calc(var(--d) * 0.36); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cy-disc .cy-num { position: absolute; right: -10px; top: -8px; min-width: 34px; height: 24px; padding: 0 7px; border-radius: 999px;
+  background: var(--t); color: var(--on-accent); font: 700 13px/24px var(--font); font-style: normal; text-align: center; letter-spacing: .04em;
+  box-shadow: 0 0 0 3px var(--bg); }
+
+/* Stage label: title + optional detail, in a fixed box that wraps long words. */
+.cy-lab { position: absolute; overflow-wrap: anywhere; }
+.cy-t { font-size: 27px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--text); text-wrap: balance; }
+.cy-d { margin-top: 5px; font-size: 19px; font-weight: 500; line-height: 1.38; color: var(--text-muted); text-wrap: pretty; }
+.cy-lab .cy-k { display: inline-block; margin-bottom: 4px; font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--t); }
+
+/* Centre hub (ring variants). */
+.cy-hub { position: absolute; border-radius: 50%; display: grid; place-items: center; text-align: center; padding: 22px;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--primary) 9%, var(--surface)), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--primary) 14%, transparent), inset 0 0 0 8px color-mix(in srgb, var(--primary) 4%, transparent); }
+.cy-hub span { font-size: 25px; font-weight: 700; line-height: 1.22; color: var(--text); overflow-wrap: anywhere; text-wrap: balance; }
+.cy-hub i { display: block; margin: 0 auto 8px; color: var(--primary); font-style: normal; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Pill used for "repeats" tags and lap counters. */
+.cy-pill { position: absolute; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; white-space: nowrap;
+  font-size: 18px; font-weight: 700; color: var(--on-accent); background: var(--primary);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--primary) 35%, transparent); }
+
+/* Ratchet: detail panel and recap list. */
+.cy-panel { position: absolute; left: 1060px; width: 760px; top: 640px; transform: translateY(-50%); }
+.cy-pk { font-size: 22px; font-weight: 600; letter-spacing: .01em; color: var(--t); font-variant-numeric: tabular-nums; }
+.cy-pt { margin-top: 10px; font-size: 52px; font-weight: 800; line-height: 1.08; letter-spacing: -.02em; color: var(--text); overflow-wrap: anywhere; text-wrap: balance; }
+.cy-pd { margin-top: 16px; font-size: 28px; font-weight: 500; line-height: 1.42; color: var(--text-muted); overflow-wrap: anywhere; text-wrap: pretty; }
+.cy-pbar { margin-top: 26px; height: 6px; width: 220px; border-radius: 3px; background: color-mix(in srgb, var(--t) 18%, transparent); overflow: hidden; }
+.cy-pbar i { display: block; height: 100%; background: var(--t); border-radius: 3px; transform-origin: 0 50%; }
+.cy-recap { position: absolute; left: 1060px; width: 760px; top: 640px; transform: translateY(-50%); display: grid; gap: 10px; }
+.cy-recap .r { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-radius: 14px; font-size: 26px; font-weight: 600; color: var(--text); }
+.cy-recap .r i { width: 14px; height: 14px; border-radius: 50%; background: var(--t); flex: none; }
+.cy-recap .r em { font-style: normal; font-size: 17px; font-weight: 700; color: var(--t); letter-spacing: .08em; width: 30px; font-variant-numeric: tabular-nums; }
+.cy-recap .r span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Sun arc: soft sky glow that follows the sun. */
+.cy-sky { position: absolute; inset: 0; pointer-events: none; }
+.cy-disc .cy-dim { position: absolute; inset: -4px; border-radius: 50%; background: var(--bg); opacity: 0; pointer-events: none; }

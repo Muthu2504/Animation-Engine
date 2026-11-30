@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspiration · Creator discovery (v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0F1419; --body:#1C2228; --muted:#536471; --faint:#8B98A5;
+  --line:#EFF3F4; --line2:#D5DEE4; --fill:#F2F5F7; --hover:#F7F9F9;
+  --blue:#1D9BF0; --blue-bg:#E8F5FD; --green:#00BA7C;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#E9ECEF;display:grid;place-items:center;min-height:100vh;padding:32px 16px;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0;outline:0}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+svg{display:block;flex-shrink:0}
+
+.phone{width:390px;height:844px;background:#fff;border-radius:52px;position:relative;overflow:hidden;
+  box-shadow:0 0 0 8px #0B0D0F,0 0 0 9px #2B3036,0 50px 90px -30px rgba(0,0,0,.45)}
+.status{position:absolute;top:0;left:0;right:0;height:50px;z-index:12;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:4px 32px 0 36px;font-size:16px;font-weight:600}
+.island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000}
+.sys{display:flex;gap:6px;align-items:center}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#0F1419;z-index:15}
+.app{position:absolute;inset:50px 0 0;overflow-y:auto;scrollbar-width:none}
+.app::-webkit-scrollbar{display:none}
+
+/* ===== TOP: collapses on scroll-down like X; tabs stay ===== */
+.top{position:sticky;top:0;z-index:6;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .28s cubic-bezier(.3,.7,.3,1)}
+.top.tuck{transform:translateY(-54px)}
+.header{height:54px;display:flex;align-items:center;padding:0 8px 0 6px;gap:2px}
+.header h1{flex:1;font-size:21px;font-weight:700;letter-spacing:-.02em;padding-left:6px}
+.icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;position:relative}
+.icon:hover{background:var(--hover)}
+.count{position:absolute;top:5px;right:5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--blue);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px #fff;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.5,.6,1)}
+.count.on{transform:scale(1)}
+/* search state replaces the title row */
+.searchrow{display:none;flex:1;height:38px;margin:0 4px;border-radius:19px;background:var(--fill);align-items:center;gap:8px;padding:0 14px}
+.searchrow input{flex:1;font-size:15px}
+.header.searching h1,.header.searching .hide-s{display:none}
+.header.searching .searchrow{display:flex}
+.cancel{display:none;font-size:15px;font-weight:500;padding:0 8px}
+.header.searching .cancel{display:block}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.tab{height:48px;font-size:15px;font-weight:500;color:var(--muted)}
+.tab span{position:relative;display:inline-block;line-height:48px}
+.tab.on{color:var(--ink);font-weight:700}
+.tab.on span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:var(--blue)}
+
+/* topics: one row, scrolls away with the feed */
+.topics{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.topics::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;height:34px;padding:0 15px;border-radius:17px;border:1px solid var(--line2);font-size:14px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+
+/* "new posts" pill — the X pattern people already trust */
+.newpill{position:absolute;top:214px;white-space:nowrap;left:50%;z-index:7;transform:translate(-50%,-14px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 8px;border-radius:19px;background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+  box-shadow:0 6px 18px rgba(29,155,240,.35);transition:all .35s cubic-bezier(.3,1.3,.5,1)}
+.newpill.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.stack{display:flex}
+.stack img,.stack div{width:24px;height:24px;border-radius:50%;border:2px solid var(--blue);margin-left:-7px;object-fit:cover;background:#fff}
+.stack :first-child{margin-left:0}
+
+/* ===== POST ===== */
+.post{padding:16px 16px 4px;border-bottom:1px solid var(--line);animation:in .3s ease both}
+.post.fresh{animation:flash 1.6s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes flash{0%{background:#E8F5FD}100%{background:#fff}}
+.why{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:10px}
+.why .sub{color:var(--muted);font-weight:400}
+.why i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(0,186,124,.16)}
+.why svg{color:var(--blue)}
+.author{display:flex;align-items:center;gap:10px}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;display:grid;place-items:center;font-size:14px;font-weight:600;color:#fff;background:#5B7083}
+.who{flex:1;min-width:0;display:flex;align-items:baseline;gap:4px;white-space:nowrap;font-size:15px}
+.who b{font-weight:700;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;max-width:62%}
+.who span{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.who svg{align-self:center}
+.dots{color:var(--muted);width:30px;height:30px;display:grid;place-items:center;border-radius:50%;margin-right:-6px}
+.content{display:flex;gap:14px;margin-top:8px;padding-left:50px}
+.text{flex:1;min-width:0;font-size:15.5px;line-height:22px;color:var(--body)}
+.text p+p{margin-top:8px}
+.thumb{width:92px;height:92px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid rgba(0,0,0,.06)}
+.explain{margin:12px 0 0 50px;padding:12px 14px;border-radius:12px;background:var(--hover);border:1px solid var(--line);font-size:13.5px;line-height:19px;display:none}
+.explain.open{display:block}
+.explain div+div{margin-top:8px}
+.explain b{display:block;font-weight:600}
+.explain span{color:var(--muted)}
+
+/* metrics: quiet, one row; the sorted metric is the only one in ink */
+.meta{display:flex;gap:16px;margin:12px 0 0 50px;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.meta span{display:flex;align-items:center;gap:5px}
+.meta svg{width:15px;height:15px}
+.meta .on{color:var(--ink);font-weight:600}
+
+/* actions: one primary creator action + save */
+.acts{display:flex;align-items:center;gap:8px;margin:12px 0 10px 50px}
+.cta{height:34px;padding:0 14px;border-radius:17px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.cta svg{width:16px;height:16px}
+.ghost{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line2);font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;color:var(--body)}
+.ghost svg{width:16px;height:16px}
+.ghost.saved{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.ghost.saved svg path{fill:var(--blue)}
+.icon-sm{margin-left:auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.icon-sm:hover{background:var(--hover)}
+.end{padding:30px 24px 150px;text-align:center;color:var(--muted);font-size:14px;line-height:21px}
+.end b{display:block;color:var(--ink);font-size:15px}
+
+/* ===== BOTTOM DOCK: controls in the thumb zone ===== */
+.dock{position:absolute;left:16px;right:16px;bottom:28px;z-index:8;display:flex;align-items:center;gap:12px;pointer-events:none}
+.ctrl{pointer-events:auto;flex:1;height:52px;border-radius:26px;background:rgba(15,20,25,.94);color:#fff;display:flex;align-items:center;gap:10px;padding:0 8px 0 18px;
+  box-shadow:0 10px 30px rgba(15,20,25,.28);backdrop-filter:blur(10px);transition:transform .25s}
+.ctrl:active{transform:scale(.98)}
+.ctrl .lab{flex:1;text-align:left;min-width:0}
+.ctrl .lab small{display:block;font-size:11px;color:#9AA6B1;font-weight:500;line-height:13px}
+.ctrl .lab b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:19px}
+.ctrl .tune{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.fab{pointer-events:auto;width:56px;height:56px;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 10px 26px rgba(29,155,240,.4);position:relative}
+.fab .count{top:-2px;right:-2px}
+
+/* ===== SHEETS ===== */
+.scrim{position:absolute;inset:0;z-index:20;background:rgba(15,20,25,.38);opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:24px 24px 0 0;padding:10px 0 34px;max-height:86%;overflow-y:auto;transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
+.sheet.on{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 12px}
+.sh-title{display:flex;align-items:center;justify-content:space-between;padding:0 20px 4px}
+.sh-title h2{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.sh-title button{font-size:15px;font-weight:600;color:var(--blue)}
+.sec{padding:14px 20px 4px}
+.sec h3{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.sortopt{width:100%;display:flex;align-items:center;gap:12px;padding:10px 0;text-align:left;border-bottom:1px solid var(--line)}
+.sortopt:last-child{border:0}
+.sortopt .ic{width:36px;height:36px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--muted)}
+.sortopt .ic svg{width:18px;height:18px}
+.sortopt.on .ic{background:var(--blue-bg);color:var(--blue)}
+.sortopt .t{flex:1}
+.sortopt .t b{display:block;font-size:15.5px;font-weight:600}
+.sortopt .t small{font-size:13px;color:var(--muted)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center}
+.sortopt.on .radio{border-color:var(--blue)}
+.sortopt.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px}
+.seg button{flex:1;height:38px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.done{display:block;width:calc(100% - 40px);margin:18px 20px 0;height:50px;border-radius:25px;background:var(--ink);color:#fff;font-size:16px;font-weight:700}
+
+/* composer */
+.comp-head{display:flex;justify-content:space-between;align-items:center;padding:0 16px 8px}
+.comp-head .post-btn{background:var(--blue);color:#fff;font-weight:700;font-size:15px;height:34px;padding:0 18px;border-radius:17px}
+.comp{display:flex;gap:12px;padding:6px 16px 0}
+.comp textarea{flex:1;resize:none;font-size:18px;line-height:24px;min-height:96px}
+.starters{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 0 68px}
+.starters button{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--blue)}
+.quoted{margin:14px 16px 0 68px;border:1px solid var(--line2);border-radius:14px;padding:10px 12px;font-size:14px;line-height:19px}
+.quoted .qm{color:var(--muted);font-size:13px;margin-bottom:2px}
+.quoted .qm b{color:var(--ink)}
+.quoted p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.idea-row{display:flex;gap:10px;padding:12px 20px;border-top:1px solid var(--line);font-size:14px;line-height:19px}
+.idea-row .av{width:32px;height:32px;font-size:12px}
+.idea-row p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.idea-row small{color:var(--muted);font-size:12.5px}
+.empty{padding:14px 20px;color:var(--muted);font-size:15px;line-height:22px}
+
+.toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:30;background:var(--blue);color:#fff;border-radius:12px;padding:12px 16px;font-size:14.5px;font-weight:600;display:flex;justify-content:space-between;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none}
+.toast.on{opacity:1;transform:none;pointer-events:auto}
+.toast button{color:#fff;font-weight:700}
+
+/* ===== focus-map annotations (?annotate) ===== */
+.pin{display:none;position:absolute;z-index:40;pointer-events:none;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#fff;background:#FF2D55;border-radius:12px;height:24px;padding:0 10px 0 4px;box-shadow:0 4px 12px rgba(255,45,85,.35);white-space:nowrap}
+.pin em{font-style:normal;width:17px;height:17px;border-radius:50%;background:#fff;color:#FF2D55;display:grid;place-items:center;font-size:11px}
+body.annotate .pin{display:flex}
+body.annotate .hl{outline:2px dashed #FF2D55;outline-offset:2px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="status"><span>9:41</span><div class="island"></div>
+    <div class="sys">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#000"><rect y="7.5" width="3" height="4.5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="#000"><path d="M8 2.4c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 .8 3.5L2 4.8a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3a6.8 6.8 0 0 0-9.2 0l1.2 1.3C5.5 6.5 6.7 6 8 6zm0 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+      <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="#000" stroke-opacity=".35"/><rect x="2" y="2" width="20" height="9" rx="2.2"/></svg>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <div class="top" id="top">
+      <div class="header" id="header">
+        <button class="icon hide-s" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button>
+        <h1>Inspiration</h1>
+        <label class="searchrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#536471" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="search" placeholder="Search topics, people or keywords"></label>
+        <button class="cancel" id="cancelSearch">Cancel</button>
+        <button class="icon hide-s" id="searchBtn" aria-label="Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F1419" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button class="icon hide-s" id="ideasBtn" aria-label="Saved ideas"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F1419" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="count" id="count1"></span></button>
+      </div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <div class="topics" id="topics"></div>
+    <div id="feed"></div>
+  </div>
+
+  <button class="newpill" id="newpill"><span class="stack" id="stack"></span><span id="newtext">3 new rising posts</span></button>
+
+  <div class="dock">
+    <button class="ctrl" id="ctrl">
+      <span id="ctrlIcon"></span>
+      <span class="lab"><small>Showing</small><b id="ctrlText"></b></span>
+      <span class="tune"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+    </button>
+  </div>
+  <div class="homebar"></div>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="sheet" id="ctrlSheet">
+    <div class="grab"></div>
+    <div class="sh-title"><h2>What to show</h2></div>
+    <div class="sec"><h3>Sort by</h3><div id="sortList"></div></div>
+    <div class="sec"><h3>Time</h3><div class="seg" id="timeSeg"></div></div>
+    <div class="sec"><h3>Audience</h3><div class="seg" id="regionSeg"></div></div>
+    <button class="done" data-close>Done</button>
+  </div>
+
+  <div class="sheet" id="compSheet">
+    <div class="grab"></div>
+    <div class="comp-head"><button data-close style="font-size:15px">Cancel</button><button class="post-btn" id="postBtn">Post</button></div>
+    <div class="comp"><div class="av" style="background:#1D9BF0">Y</div><textarea id="compText" placeholder="Add your take"></textarea></div>
+    <div class="starters" id="starters"></div>
+    <div class="quoted" id="quoted"></div>
+  </div>
+
+  <div class="sheet" id="ideasSheet">
+    <div class="grab"></div>
+    <div class="sh-title"><h2>Saved ideas</h2><button data-close>Done</button></div>
+    <div id="ideasBody"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- focus map pins (visible with ?annotate) -->
+  <div class="pin" id="p1"><em>1</em>Read first: the post</div>
+  <div class="pin" id="p2"><em>2</em>Why it's here</div>
+  <div class="pin" id="p3"><em>3</em>One clear action</div>
+  <div class="pin" id="p4"><em>4</em>Controls in thumb reach</div>
+  <div class="pin" id="p5"><em>5</em>Goal tabs</div>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const POSTS = [
+ {id:1,name:"Chennai Super Kings",handle:"ChennaiIPL",ver:true,avatar:"assets/csk-avatar.jpg",time:"2d",topic:"Sports",tabs:["foryou","conversations"],live:true,rh:1200,
+  text:["A once-in-a-lifetime player. A new role. A bond that lasts forever 💛","Mahendra Singh Dhoni takes charge as the Team Mentor of Chennai Super Kings!"],
+  thumb:"assets/dhoni-thumb.jpg",r:4700,rt:38000,q:2100,l:155000,v:6400000,x:3},
+ {id:2,name:"Priya Raman",handle:"priyabuilds",ver:true,img:12,time:"4h",topic:"Tech",tabs:["foryou","ideas"],her:1,
+  text:["We shipped AI agents to 40 enterprise customers this year.","The model was never the hard part. Here's what actually broke, worst first 🧵"],
+  r:412,rt:1180,q:236,l:9800,v:612000,x:8,
+  why:[["Hook","A credible number, then a claim against the hype."],["Format","A 6-post thread, one failure per post."],["Timing","9 AM IST, before the US workday."]]},
+ {id:3,name:"The Cricket Ledger",handle:"cricledger",ini:"CL",col:"#C99700",time:"3h",topic:"Sports",tabs:["conversations","foryou"],live:true,rh:600,
+  text:["Has a mentor ever changed a franchise more than a captain?","Genuine question. Give me one example."],
+  r:2300,rt:410,q:144,l:7200,v:390000,x:10},
+ {id:4,name:"Arjun Mehta",handle:"arjunships",img:33,time:"5h",topic:"Business",tabs:["conversations","ideas","foryou"],
+  text:["Unpopular opinion: most Indian SaaS founders raise too early.","₹40L ARR bootstrapped beats ₹4Cr raised with no PMF."],
+  r:688,rt:340,q:512,l:4100,v:198000,x:11,
+  why:[["Hook","\"Unpopular opinion\" plus concrete ₹ numbers."],["Format","A two-line claim people want to answer."],["Timing","Evening IST, when founders scroll."]]},
+ {id:5,name:"Kavya Iyer",handle:"kavya_ux",ver:true,img:45,time:"8h",topic:"Design",tabs:["ideas","foryou"],her:1,
+  text:["Redesigned the same onboarding screen 5 times.","V3 converted best and it was the ugliest. Numbers 👇"],
+  chart:true,r:156,rt:720,q:98,l:6300,v:240000,x:6,
+  why:[["Hook","Admits a mistake and teases a surprising result."],["Format","Two short lines and a chart as proof."],["Timing","Lunchtime IST, with a high save rate."]]},
+ {id:6,name:"Neha Sharma",handle:"nehasaves",ver:true,img:47,time:"11h",topic:"Finance",tabs:["ideas"],her:1,
+  text:["Money rules I wish I knew at 22:","1. Emergency fund before investing\n2. Term insurance over ULIPs\n3. Automate your SIP on salary day"],
+  r:220,rt:2900,q:61,l:15400,v:880000,x:4,
+  why:[["Hook","\"At 22\" makes it personal and easy to relate to."],["Format","A short list people can skim and save."],["Timing","Sunday morning, her strongest day for reposts."]]},
+];
+const INCOMING = {id:7,name:"Rahul Dev",handle:"rahuldev_ai",img:15,time:"now",topic:"Tech",tabs:["foryou","conversations","ideas"],live:true,rh:96,
+  text:["\"Prompt engineer\" will be a job title for about as long as \"webmaster\" was.","The skill stays. The title disappears."],
+  r:96,rt:150,q:188,l:1400,v:52000,x:14,
+  why:[["Hook","A historical comparison everyone gets instantly."],["Format","A claim, then a two-line twist."],["Timing","Posted during an AI news cycle."]]};
+
+const TABS=[{id:"foryou",label:"For you",sort:"rising"},{id:"conversations",label:"Conversations",sort:"replies"},{id:"ideas",label:"Ideas",sort:"quotes"}];
+const TOPICS=["All","Tech","Sports","Business","Design","Finance"];
+const SORTS=[
+ {id:"rising",label:"Rising fastest",desc:"Outperforming the author's usual",key:"x",ic:"up"},
+ {id:"replies",label:"Most replies",desc:"Active conversations to join",key:"r",ic:"reply"},
+ {id:"quotes",label:"Most quotes",desc:"Takes people want to add to",key:"q",ic:"quote"},
+ {id:"likes",label:"Most likes",desc:"Popular with the widest audience",key:"l",ic:"like"}];
+const TIMES=[["24h","24 hours"],["7d","7 days"],["30d","30 days"]];
+const REGIONS=[["IN","India"],["GL","Worldwide"]];
+const S={tab:"foryou",sort:"rising",topic:"All",time:"7d",region:"IN",q:"",saved:new Set()};
+
+const $=s=>document.querySelector(s);
+const fmt=v=>v>=1e6?(v/1e6).toFixed(1).replace(".0","")+"M":v>=1e4?Math.round(v/1e3)+"K":v>=1e3?(v/1e3).toFixed(1).replace(".0","")+"K":""+v;
+const I={
+ reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 11.5C4 7.4 7.4 4 11.5 4h1C16.6 4 20 7.4 20 11.5c0 3-1.8 5.6-4.4 6.8L10 21v-2h-.5C6.5 19 4 16.1 4 13z"/></svg>',
+ quote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h4.5v4.5c0 3.2-1.6 5.3-4.5 6.3M13.5 7H18v4.5c0 3.2-1.6 5.3-4.5 6.3"/></svg>',
+ like:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2C4.5 7.1 6.5 5 9 5c1.4 0 2.4.7 3 1.7C12.6 5.7 13.6 5 15 5c2.5 0 4.5 2.1 4.5 4.8C19.5 15.4 12 20 12 20z"/></svg>',
+ views:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-7M10 20V5M15 20v-9M20 20V8"/></svg>',
+ rt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5L7 7l2.5 2.5M7 7v8.5a2 2 0 0 0 2 2h4.5M19.5 14.5L17 17l-2.5-2.5M17 17V8.5a2 2 0 0 0-2-2h-4.5"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',
+ save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>',
+ bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+ more:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>',
+ ver:'<svg width="17" height="17" viewBox="0 0 22 22"><path fill="#1D9BF0" d="M20.4 11c0-1.4-.8-2.6-2-3.2.2-.4.3-.9.3-1.3 0-2-1.5-3.6-3.4-3.6-.5 0-.9.1-1.3.2C13.4 1.9 12.3 1.2 11 1.2s-2.4.7-3 1.9c-.4-.1-.8-.2-1.3-.2-1.9 0-3.4 1.6-3.4 3.6 0 .5.1.9.3 1.3-1.2.6-2 1.8-2 3.2s.8 2.6 2 3.2c-.2.4-.3.9-.3 1.3 0 2 1.5 3.6 3.4 3.6.5 0 .9-.1 1.3-.2.6 1.2 1.7 1.9 3 1.9s2.4-.7 3-1.9c.4.1.8.2 1.3.2 1.9 0 3.4-1.6 3.4-3.6 0-.5-.1-.9-.3-1.3 1.2-.6 2-1.8 2-3.2z"/><path fill="#fff" d="M9.6 15.2l-3.4-3.4 1.3-1.3 2.1 2.1 4.9-4.9 1.3 1.3z"/></svg>',
+};
+const chartThumb=`<svg class="thumb" viewBox="0 0 92 92"><rect width="92" height="92" fill="#F7F9F9"/>${[30,36,56,41,45].map((v,i)=>`<rect x="${10+i*15}" y="${80-v}" width="10" height="${v}" rx="2.5" fill="${i===2?"#1D9BF0":"#CFD9DE"}"/>`).join("")}</svg>`;
+function avatar(p){
+  if(p.avatar) return `<img class="av" src="${p.avatar}" alt="">`;
+  if(p.img) return `<img class="av" src="https://i.pravatar.cc/96?img=${p.img}" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>${p.name.split(" ").map(w=>w[0]).join("").slice(0,2)}</div>'">`;
+  return `<div class="av" style="background:${p.col}">${p.ini}</div>`;
+}
+
+/* why-line follows the active sort */
+function why(p){
+  const pr=p.her?"her":"their";
+  if(S.sort==="replies") return p.live?[`<i></i>`,"Active conversation",`${fmt(p.rh)} replies in the last hour`]:[I.up.replace("<svg",'<svg width="14" height="14"'),"Most replied",`${fmt(p.r)} replies`];
+  if(S.sort==="quotes") return [I.quote.replace("<svg",'<svg width="14" height="14"'),p.q/p.l>.05?"Sparking debate":"Widely quoted",`${fmt(p.q)} quotes`];
+  if(S.sort==="likes") return [I.like.replace("<svg",'<svg width="14" height="14"'),"Top liked in "+p.topic,`${fmt(p.l)} likes`];
+  return [I.up.replace("<svg",'<svg width="14" height="14"'),"Rising fast",`${p.x}× ${pr} usual engagement`];
+}
+/* one primary action per tab: the thing a creator came to do */
+function primary(p){
+  if(S.tab==="conversations") return `<button class="cta" data-reply="${p.id}">${I.reply}Reply</button>`;
+  if(S.tab==="ideas") return `<button class="cta" data-explain="${p.id}">${I.bulb}Why it worked</button>`;
+  return `<button class="cta" data-quote="${p.id}">${I.quote}Quote</button>`;
+}
+function postHTML(p,i){
+  const [ic,label,sub]=why(p), saved=S.saved.has(p.id), on=k=>S.sort===k?' class="on"':"";
+  return `<article class="post${p.fresh?" fresh":""}" style="animation-delay:${i*40}ms" data-pid="${p.id}">
+   <div class="why">${ic}<span>${label}</span><span class="sub">· ${sub}</span></div>
+   <div class="author">${avatar(p)}<div class="who"><b>${p.name}</b>${p.ver?I.ver:""}<span>@${p.handle} · ${p.time}</span></div><button class="dots">${I.more}</button></div>
+   <div class="content"><div class="text">${p.text.map(t=>`<p>${t.replace(/\n/g,"<br>")}</p>`).join("")}</div>${p.thumb?`<img class="thumb" src="${p.thumb}" alt="">`:p.chart?chartThumb:""}</div>
+   ${p.why?`<div class="explain" id="ex${p.id}">${p.why.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join("")}</div>`:""}
+   <div class="meta"><span${on("replies")}>${I.reply}${fmt(p.r)}</span><span${on("quotes")}>${I.quote}${fmt(p.q)}</span><span${on("likes")}>${I.like}${fmt(p.l)}</span><span>${I.views}${fmt(p.v)}</span></div>
+   <div class="acts">${primary(p)}<button class="ghost${saved?" saved":""}" data-save="${p.id}">${I.save}${saved?"Saved":"Save"}</button></div>
+  </article>`;
+}
+
+function render(){
+  $("#tabs").innerHTML=TABS.map(t=>`<button class="tab${S.tab===t.id?" on":""}" data-tab="${t.id}"><span>${t.label}</span></button>`).join("");
+  $("#topics").innerHTML=TOPICS.map(t=>`<button class="chip${S.topic===t?" on":""}" data-topic="${t}">${t}</button>`).join("");
+  const s=SORTS.find(x=>x.id===S.sort);
+  $("#ctrlIcon").innerHTML=I[s.ic].replace("<svg",'<svg width="20" height="20" style="color:#fff"');
+  $("#ctrlText").textContent=`${s.label} · ${S.time} · ${S.region==="IN"?"India":"Worldwide"}`;
+  const q=S.q.trim().toLowerCase();
+  let list=POSTS.filter(p=>p.tabs.includes(S.tab)&&(S.topic==="All"||p.topic===S.topic)&&(!q||(p.name+p.handle+p.topic+p.text.join(" ")).toLowerCase().includes(q)));
+  list.sort((a,b)=>(b.fresh?1:0)-(a.fresh?1:0) || (S.sort==="quotes"?b.q/b.l-a.q/a.l:b[s.key]-a[s.key]));
+  $("#feed").innerHTML=list.length?list.map(postHTML).join("")+`<div class="end"><b>You're all caught up</b>New rising posts will show at the top.</div>`
+    :`<div class="end"><b>No posts found</b>Try another topic or a longer time range.</div>`;
+  [1].forEach(n=>{const c=$("#count"+n);c.textContent=S.saved.size;c.classList.toggle("on",S.saved.size>0);});
+  POSTS.forEach(p=>delete p.fresh);
+}
+
+/* ---------------- behaviour ---------------- */
+let tt;
+function toast(m,a,fn){const t=$("#toast");t.innerHTML=`<span>${m}</span>${a?`<button>${a}</button>`:""}`;if(a)t.querySelector("button").onclick=fn;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2300);}
+const openSheet=id=>{$("#scrim").classList.add("on");$(id).classList.add("on");};
+const closeSheets=()=>{$("#scrim").classList.remove("on");document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));};
+$("#scrim").onclick=closeSheets;
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if("close" in d){closeSheets();return;}
+  if(d.tab){S.tab=d.tab;S.sort=TABS.find(t=>t.id===d.tab).sort;render();$("#app").scrollTop=0;}
+  else if(d.topic){S.topic=d.topic;render();}
+  else if(d.save){const id=+d.save;if(S.saved.has(id)){S.saved.delete(id);render();}else{S.saved.add(id);render();const n=S.saved.size;toast(n>1?`${n} ideas saved`:"Saved to ideas","Draft now",openIdeas);}}
+  else if(d.quote){openComposer(+d.quote,"quote");}
+  else if(d.reply){openComposer(+d.reply,"reply");}
+  else if(d.explain){const x=$("#ex"+d.explain);const o=x.classList.toggle("open");b.lastChild.textContent=o?"Hide":"Why it worked";}
+});
+
+/* X behaviour: header tucks away on scroll down, returns on scroll up */
+let lastY=0;
+$("#app").addEventListener("scroll",e=>{const y=e.target.scrollTop;$("#top").classList.toggle("tuck",y>lastY&&y>80);lastY=y;});
+
+/* search lives behind an icon, expands in place */
+$("#searchBtn").onclick=()=>{$("#header").classList.add("searching");setTimeout(()=>$("#search").focus(),30);};
+$("#cancelSearch").onclick=()=>{$("#header").classList.remove("searching");$("#search").value="";S.q="";render();};
+$("#search").oninput=e=>{S.q=e.target.value;render();};
+
+/* bottom control dock -> one sheet, live-updating feed */
+$("#ctrl").onclick=()=>{renderCtrl();openSheet("#ctrlSheet");};
+function renderCtrl(){
+  $("#sortList").innerHTML=SORTS.map(s=>`<button class="sortopt${S.sort===s.id?" on":""}" data-sort="${s.id}"><span class="ic">${I[s.ic]}</span><span class="t"><b>${s.label}</b><small>${s.desc}</small></span><span class="radio"></span></button>`).join("");
+  $("#timeSeg").innerHTML=TIMES.map(([v,l])=>`<button class="${S.time===v?"on":""}" data-time="${v}">${l}</button>`).join("");
+  $("#regionSeg").innerHTML=REGIONS.map(([v,l])=>`<button class="${S.region===v?"on":""}" data-region="${v}">${v==="IN"?'<svg width="18" height="12" viewBox="0 0 20 14" style="border-radius:2px"><rect width="20" height="14" fill="#fff"/><rect width="20" height="4.7" fill="#FF9933"/><rect y="9.4" width="20" height="4.7" fill="#138808"/><circle cx="10" cy="7" r="1.6" fill="none" stroke="#000080" stroke-width=".6"/></svg>':""}${l}</button>`).join("");
+}
+$("#ctrlSheet").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.sort)S.sort=d.sort;if(d.time)S.time=d.time;if(d.region)S.region=d.region;
+  if(d.sort||d.time||d.region){renderCtrl();render();}});
+
+/* composer: reply / quote with angle starters (writer's-block helper) */
+let compFor=null;
+function openComposer(id,mode){
+  const p=POSTS.find(x=>x.id===id)||INCOMING;compFor=id;
+  $("#compText").value="";$("#compText").placeholder=mode==="reply"?"Post your reply":"Add your take";
+  $("#postBtn").textContent=mode==="reply"?"Reply":"Post";
+  const st=mode==="reply"?["Share an example","Add a data point","Ask a follow-up"]:["Agree, and add","Push back","My experience"];
+  const pre={"Share an example":"One example: ","Add a data point":"Data point: ","Ask a follow-up":"Curious, ","Agree, and add":"Agree, and I'd add: ","Push back":"I'd push back on this: ","My experience":"This happened to me: "};
+  $("#starters").innerHTML=st.map(s=>`<button>${s}</button>`).join("");
+  $("#starters").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("#compText").value=pre[b.textContent];$("#compText").focus();});
+  $("#quoted").innerHTML=`<div class="qm">${mode==="reply"?"Replying to ":""}<b>${p.name}</b> @${p.handle}</div><p>${p.text.join(" ")}</p>`;
+  openSheet("#compSheet");
+}
+$("#postBtn").onclick=()=>{closeSheets();toast($("#postBtn").textContent==="Reply"?"Your reply was sent":"Your post was sent");};
+
+/* saved ideas: header icon + FAB both open the idea bank */
+function openIdeas(){
+  const items=[...S.saved].map(id=>POSTS.find(p=>p.id===id));
+  $("#ideasBody").innerHTML=items.length?items.map(p=>`<div class="idea-row">${avatar(p)}<div><small>@${p.handle}</small><p>${p.text.join(" ")}</p></div></div>`).join("")+`<button class="done" id="draftFrom">Draft a post from these</button>`
+    :`<p class="empty">Nothing saved yet. Tap <b>Save</b> on any post and it'll wait here for your next draft.</p><button class="done" data-close>Got it</button>`;
+  const d=$("#draftFrom");if(d)d.onclick=()=>{closeSheets();setTimeout(()=>{openComposer(items[0].id,"quote");},250);};
+  openSheet("#ideasSheet");
+}
+$("#ideasBtn").onclick=openIdeas;
+
+/* X behaviour: "new posts" pill instead of reshuffling the feed under the user's thumb */
+function showNew(){
+  $("#stack").innerHTML=[15,33,45].map(n=>`<img src="https://i.pravatar.cc/48?img=${n}" alt="" onerror="this.style.background='#5B7083'">`).join("");
+  $("#newpill").classList.add("on");
+}
+$("#newpill").onclick=()=>{$("#newpill").classList.remove("on");if(!POSTS.includes(INCOMING)){INCOMING.fresh=true;POSTS.unshift(INCOMING);}$("#app").scrollTop=0;render();};
+const params=new URLSearchParams(location.search);
+if(!params.has("static")) setTimeout(showNew, params.has("now")?0:3500);
+
+render();
+
+/* focus map */
+if(params.has("annotate")){
+  document.body.classList.add("annotate");
+  requestAnimationFrame(()=>{
+    const ph=$("#phone").getBoundingClientRect();
+    const place=(pin,el,dx,dy)=>{const r=el.getBoundingClientRect();const p=$(pin);p.style.left=(r.left-ph.left+dx)+"px";p.style.top=(r.top-ph.top+dy)+"px";el.classList.add("hl");};
+    const first=$(".post");
+    place("#p1",first.querySelector(".text"),150,-32);
+    place("#p2",first.querySelector(".why"),170,-26);
+    place("#p3",first.querySelector(".acts"),178,6);
+    place("#p4",$("#ctrl"),40,-30);
+    place("#p5",$("#tabs"),190,-4);
+  });
+}
+</script>
+</body>
+</html>

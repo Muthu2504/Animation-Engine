@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline Ribbon Draw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="timeline-core.css">
+<style>
+  /* Variant 1 — Ribbon Draw
+     Staging: build-up → focus-pass → settle.
+     A horizontal line draws left→right; each dot pops as the line head reaches it, a stem grows
+     and an image card rises out of the line (alternating above/below). Then a highlight travels
+     the line, enlarging one card at a time while the rest dim. */
+  .rb-kicker { position: absolute; left: 120px; top: 72px; font-size: 24px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  .rb-heading { position: absolute; left: 120px; top: 108px; font-size: 64px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
+  .rb-mask { overflow: hidden; display: block; padding-bottom: 6px; }
+  .rb-mask > span { display: inline-block; }
+
+  .rb-line, .rb-prog { position: absolute; height: 6px; border-radius: 3px; transform: translateY(-50%); }
+  .rb-line { background: var(--border); }
+  .rb-prog { background: linear-gradient(90deg, var(--primary), #6EA8FF); box-shadow: 0 0 24px rgba(47, 123, 255, .6); }
+  .rb-bead { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px rgba(47, 123, 255, .45), 0 0 30px rgba(47, 123, 255, .9); }
+
+  .rb-dot { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: var(--surface); border: 6px solid var(--primary); }
+  .rb-stem { position: absolute; width: 4px; margin-left: -2px; background: var(--border); transform-origin: 50% 0; }
+  .rb-date { position: absolute; font-size: 40px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateX(-50%); color: var(--text-muted); }
+
+  .rb-card { position: absolute; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+  .rb-img { height: 176px; overflow: hidden; position: relative; }
+  .rb-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .rb-body { padding: 18px 22px 22px; }
+  .rb-title { font-size: 30px; font-weight: 700; line-height: 1.2; }
+  .rb-text { margin-top: 8px; font-size: 22px; line-height: 1.4; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+</head>
+<body>
+<script src="timeline-core.js"></script>
+<script>
+TimelineMotion.mount({
+  id: 'ribbon',
+  name: 'Ribbon Draw',
+
+  // build-up (0.9s + 0.55s/event) → focus pass (1.5s/event) → settle (1.2s)
+  duration: (n) => 0.9 + (n - 1) * 0.55 + 1.4 + n * 1.5 + 1.4,
+
+  build(stage, data, U) {
+    const { el, esc } = U;
+    const items = data.items, n = items.length;
+    const X0 = 120, X1 = 1800, LEN = X1 - X0, LINE_Y = 610;
+    const slot = LEN / n;
+    const pos = (i) => X0 + slot * (i + 0.5);
+    const STEM = 56, DOT = 18;
+    const cardW = Math.min(420, Math.max(240, (n > 1 ? 2 * slot : LEN) - 48));
+    const side = (i) => (i % 2 === 0 ? -1 : 1); // −1 above the line, +1 below
+
+    // Timing
+    const T0 = 0.9, STAG = 0.55;
+    const at = (i) => T0 + i * STAG;
+    const BUILD_END = at(n - 1) + 1.0;
+    const H0 = BUILD_END + 0.4, FOCUS = 1.5;
+    const focusStart = (i) => H0 + i * FOCUS;
+    const SETTLE = H0 + n * FOCUS;
+
+    // Heading
+    const kicker = el('div', 'rb-kicker rb-mask', `<span>${esc(data.kicker)}</span>`);
+    const heading = el('div', 'rb-heading rb-mask', `<span>${esc(data.heading)}</span>`);
+    stage.append(kicker, heading);
+
+    // Line, progress and bead
+    const line = el('div', 'rb-line'); line.style.left = X0 + 'px'; line.style.top = LINE_Y + 'px';
+    const prog = el('div', 'rb-prog'); prog.style.left = X0 + 'px'; prog.style.top = LINE_Y + 'px';
+    const bead = el('div', 'rb-bead'); bead.style.top = LINE_Y + 'px';
+    stage.append(line, prog);
+
+    const nodes = items.map((it, i) => {
+      const s = side(i), x = pos(i);
+      const stem = el('div', 'rb-stem');
+      stem.style.left = x + 'px';
+      stem.style.height = STEM + 'px';
+      stem.style.top = (s < 0 ? LINE_Y - DOT - STEM : LINE_Y + DOT) + 'px';
+      if (s < 0) stem.style.transformOrigin = '50% 100%';
+
+      const dot = el('div', 'rb-dot'); dot.style.left = x + 'px'; dot.style.top = LINE_Y + 'px';
+
+      const date = el('div', 'rb-date', esc(it.date));
+      date.style.left = x + 'px';
+      date.style.top = (s < 0 ? LINE_Y + DOT + 12 : LINE_Y - DOT - 12 - 40) + 'px';
+
+      const card = el('div', 'rb-card', `
+        <div class="rb-img"><img alt="" src="${U.image(it, i)}"></div>
+        <div class="rb-body"><div class="rb-title">${esc(it.title)}</div>${it.text ? `<div class="rb-text">${esc(it.text)}</div>` : ''}</div>`);
+      card.style.width = cardW + 'px';
+      card.style.left = U.clamp(x - cardW / 2, 40, 1880 - cardW) + 'px';
+      if (s < 0) card.style.bottom = (1080 - (LINE_Y - DOT - STEM)) + 'px';
+      else card.style.top = (LINE_Y + DOT + STEM) + 'px';
+      card.style.transformOrigin = s < 0 ? '50% 100%' : '50% 0';
+
+      stage.append(stem, card, dot, date);
+      return { s, stem, dot, date, card, img: card.querySelector('.rb-img'), pic: card.querySelector('img'), title: card.querySelector('.rb-title'), text: card.querySelector('.rb-text') };
+    });
+    stage.append(bead);
+
+    return function update(t) {
+      // Heading: masked rise
+      const hk = U.outCubic(U.p(t, 0.05, 0.6)), hh = U.outCubic(U.p(t, 0.15, 0.7));
+      kicker.firstChild.style.transform = `translateY(${(1 - hk) * 110}%)`;
+      heading.firstChild.style.transform = `translateY(${(1 - hh) * 110}%)`;
+
+      // Line head reaches each dot exactly as it pops
+      const head = U.clamp(slot * ((t - T0) / STAG + 0.5) + (t > BUILD_END ? (t - BUILD_END) * 2000 : 0), 0, LEN);
+      line.style.width = head + 'px';
+      line.style.opacity = head > 0 ? 1 : 0;
+
+      // Focus weights
+      const w = nodes.map((_, i) => U.window(t, focusStart(i), focusStart(i) + FOCUS + 0.2, 0.4));
+      const any = Math.min(1, w.reduce((a, b) => a + b, 0));
+
+      // Progress travels X0 → pos(0) → … → pos(n−1) → X1
+      let px = X0;
+      for (let k = 0; k <= n; k++) {
+        const target = k < n ? pos(k) : X1;
+        const start = k < n ? focusStart(k) - 0.15 : SETTLE - 0.2;
+        px = U.lerp(px, target, U.inOutCubic(U.p(t, start, 0.6)));
+      }
+      prog.style.width = (px - X0) + 'px';
+      const beadOn = U.p(t, H0 - 0.4, 0.3) * (1 - U.p(t, SETTLE + 0.6, 0.4));
+      bead.style.left = px + 'px';
+      bead.style.opacity = beadOn;
+      prog.style.opacity = beadOn > 0 || t > SETTLE ? 1 : 0;
+
+      nodes.forEach((nd, i) => {
+        const s0 = at(i);
+        const pop = U.p(t, s0, 0.45);
+        const dim = 1 - 0.6 * U.clamp(any - w[i]);
+
+        nd.dot.style.transform = `scale(${pop > 0 ? U.outBack(pop) * (1 + 0.35 * w[i]) : 0})`;
+        nd.dot.style.background = w[i] > 0.5 || px >= pos(i) - 1 ? 'var(--primary)' : 'var(--surface)';
+        nd.dot.style.boxShadow = `0 0 ${40 * w[i]}px rgba(47,123,255,${0.9 * w[i]})`;
+
+        nd.stem.style.transform = `scaleY(${U.outCubic(U.p(t, s0 + 0.15, 0.3))})`;
+        nd.stem.style.background = w[i] > 0.5 ? 'var(--primary)' : 'var(--border)';
+        nd.stem.style.opacity = dim;
+
+        const d = U.outCubic(U.p(t, s0 + 0.1, 0.5));
+        nd.date.style.opacity = d * dim;
+        nd.date.style.transform = `translate(-50%, ${(1 - d) * -20 * nd.s}px) scale(${1 + 0.15 * w[i]})`;
+        nd.date.style.color = w[i] > 0.5 ? '#fff' : 'var(--text-muted)';
+
+        // Card rises out of the line; image wipes open from the line side
+        const c = U.outExpo(U.p(t, s0 + 0.25, 0.8));
+        nd.card.style.opacity = U.p(t, s0 + 0.25, 0.25) * dim;
+        nd.card.style.transform = `translateY(${(1 - c) * 40 * nd.s}px) scale(${(0.92 + 0.08 * c) * (1 + 0.08 * w[i])})`;
+        nd.card.style.borderColor = w[i] > 0.4 ? 'var(--primary)' : 'var(--border)';
+        nd.card.style.boxShadow = w[i] > 0.4 ? '0 24px 60px rgba(47,123,255,.35)' : 'var(--shadow-card)';
+        nd.card.style.zIndex = w[i] > 0.4 ? 2 : 1;
+
+        const im = U.inOutCubic(U.p(t, s0 + 0.3, 0.7));
+        nd.img.style.clipPath = nd.s < 0 ? `inset(${(1 - im) * 100}% 0 0 0)` : `inset(0 0 ${(1 - im) * 100}% 0)`;
+        nd.pic.style.transform = `scale(${1.25 - 0.2 * U.outCubic(U.p(t, s0 + 0.3, 1.4)) + 0.06 * w[i]})`;
+
+        const ti = U.outCubic(U.p(t, s0 + 0.55, 0.5));
+        nd.title.style.opacity = ti;
+        nd.title.style.transform = `translateY(${(1 - ti) * 16}px)`;
+        if (nd.text) {
+          const tx = U.outCubic(U.p(t, s0 + 0.68, 0.5));
+          nd.text.style.opacity = tx;
+          nd.text.style.transform = `translateY(${(1 - tx) * 16}px)`;
+        }
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

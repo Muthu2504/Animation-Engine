@@ -1,0 +1,35 @@
+/* Explain layer — camera, spotlight, notes, hand-drawn arrows and the explanation panel (see explain.js). Theme tokens only. */
+.xp-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; will-change: transform; }
+.xp-spot { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 40; }
+.xp-over { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+.xp-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+
+/* hand-drawn arrow: soft glow under a round-capped stroke, an anchor dot, a curved arrowhead and an arrival ping */
+.xp-arrow { fill: none; stroke: var(--secondary); stroke-width: 4.5; stroke-linecap: round; }
+.xp-glow { display: none; }   /* crisp line only */
+.xp-anchor { fill: var(--secondary); stroke: var(--surface); stroke-width: 2.5; }
+.xp-head { fill: var(--secondary); stroke: var(--secondary); stroke-width: 2; stroke-linejoin: round; }
+.xp-ping { fill: none; stroke: var(--secondary); stroke-width: 3; opacity: 0; }
+
+/* note: a card that pops from its anchor */
+.xp-note { position: absolute; left: 0; top: 0; max-width: 460px; box-sizing: border-box; padding: 16px 24px; border-radius: 18px; opacity: 0; will-change: transform, filter;
+  background: var(--surface); box-shadow: 0 18px 44px color-mix(in srgb, var(--ink) 16%, transparent), inset 0 0 0 2px color-mix(in srgb, var(--secondary) 50%, transparent);
+  font-family: var(--font); color: var(--text); overflow-wrap: anywhere; }
+.xp-text span { font-size: 30px; font-weight: 700; line-height: 1.25; }
+.xp-num { padding: 10px 20px; }
+.xp-num b { display: block; font-family: var(--font-heading); font-size: 52px; font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xp-img { padding: 10px; }
+.xp-img img { display: block; width: 300px; height: 170px; object-fit: cover; border-radius: 12px; }
+
+/* explanation panel: the narration for the item being explained */
+.xp-panel { position: absolute; left: 50%; width: max-content; max-width: 1240px; box-sizing: border-box; padding: 6px 0 6px 34px; opacity: 0; will-change: transform; font-family: var(--font); }
+/* an editorial caption, not a card: a thin accent rule, a quiet label, the sentence in reading type */
+.xp-rule { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: var(--secondary); transform-origin: 50% 0; transform: scaleY(0); }
+.xp-ph { margin-bottom: 8px; }
+.xp-ph span { display: inline-block; font-size: 24px; font-weight: 600; color: var(--text-muted); }
+.xp-pt { font-size: 42px; font-weight: 500; line-height: 1.32; letter-spacing: -.01em; color: var(--text); overflow-wrap: anywhere; text-wrap: pretty; }
+.xp-pt i { display: inline-block; font-style: normal; }
+/* counting numbers: the hidden final value holds the card's width steady while the visible copy counts */
+.xp-num b { position: relative; }
+.xp-final { visibility: hidden; }
+.xp-count { position: absolute; left: 0; top: 0; }

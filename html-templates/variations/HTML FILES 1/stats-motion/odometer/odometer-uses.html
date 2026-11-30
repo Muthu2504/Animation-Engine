@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats · Odometer use cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../themes.css">
+<link rel="stylesheet" href="../stats-core.css">
+<style>
+  body { overflow: auto; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 48px 24px 64px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  h1 { margin: 8px 0 8px; font-size: 40px; letter-spacing: -.02em; }
+  .lead { margin: 0 0 24px; color: var(--text-muted); max-width: 760px; line-height: 1.6; }
+  .themes-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 28px; }
+  .themes-bar button { display: inline-flex; align-items: center; gap: 9px; padding: 7px 16px 7px 8px; border-radius: 999px; font-size: 14px; cursor: pointer;
+    color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); }
+  .themes-bar button i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); display: inline-block; }
+  .themes-bar button.on { color: var(--text); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: border-color .2s, transform .2s; }
+  .card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--bg); }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .meta { padding: 18px 20px 22px; display: grid; gap: 8px; }
+  .meta h2 { margin: 0; font-size: 20px; }
+  .meta p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+  .src { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); } .src.new { color: var(--secondary); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .tags span { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.use b { color: var(--secondary); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-right: 6px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Template · stats · <a href="../index.html">all variants</a></div>
+    <h1>Odometer: 14 use cases, one variant</h1>
+    <p class="lead">The same Odometer, set up for 14 kinds of explainer. Each card is written from the viewer’s side: what they feel when the reels spin and what they expect to see land. The motion never changes; the data, the number of reels, the pace, the grouping (1,00,000 or 100,000), the highlight and the change chip do. Every page is editable and saves its own copy. Brief: <a href="ODOMETER-USE-CASES.md">ODOMETER-USE-CASES.md</a>.</p>
+    <nav class="themes-bar" id="themes" aria-label="Theme"></nav>
+    <div class="grid">
+      <a class="card" href="od-01-milestone.html">
+        <div class="frame"><iframe data-src="od-01-milestone.html" title="Milestone crossed preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Startup · product</div>
+          <h2>01 · Milestone crossed</h2>
+          <p class="use"><b>Viewer feels</b> Anticipation, then payoff. Viewers know a round number is coming and wait for the high digit to tick over.</p>
+          <p class="use"><b>Expects</b> The reels to climb through the earlier marks and land exactly on the round milestone.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-02-every-rupee.html">
+        <div class="frame"><iframe data-src="od-02-every-rupee.html" title="Every rupee counted preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">NGO · fundraising</div>
+          <h2>02 · Every rupee counted</h2>
+          <p class="use"><b>Viewer feels</b> Trust. Exact, unrounded totals feel audited and honest. Watching each rupee add up says &quot;your gift is in here&quot;.</p>
+          <p class="use"><b>Expects</b> Precise figures down to the last digit, growing year on year, with the total in focus.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: relaxed</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-03-compounding.html">
+        <div class="frame"><iframe data-src="od-03-compounding.html" title="Compounding savings preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Personal finance</div>
+          <h2>03 · Compounding savings</h2>
+          <p class="use"><b>Viewer feels</b> Delayed gratification made visible. The low digits whirl while the high digits barely move, until later years jump.</p>
+          <p class="use"><b>Expects</b> Small early numbers, then a surprisingly large jump. The bigger the gap, the more convincing the lesson.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: relaxed</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-04-shock-total.html">
+        <div class="frame"><iframe data-src="od-04-shock-total.html" title="The shock total preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">News · social issue</div>
+          <h2>04 · The shock total</h2>
+          <p class="use"><b>Viewer feels</b> Dread. The longer the reels keep spinning, the bigger the viewer realises the number is, before they can read it.</p>
+          <p class="use"><b>Expects</b> One number, slow and heavy, no celebration, and a plain line saying what was lost.</p>
+          <div class="tags"><span>1 reel</span><span>pace: relaxed</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-05-distance.html">
+        <div class="frame"><iframe data-src="od-05-distance.html" title="Distance on the clock preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Logistics · travel</div>
+          <h2>05 · Distance on the clock</h2>
+          <p class="use"><b>Viewer feels</b> Instant recognition. It is a real vehicle odometer, so viewers read it as kilometres without being told.</p>
+          <p class="use"><b>Expects</b> A km unit, a vehicle-like count rising month by month, with the busiest month standing out.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-06-daily-steps.html">
+        <div class="frame"><iframe data-src="od-06-daily-steps.html" title="Daily tally to a goal preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Health · fitness</div>
+          <h2>06 · Daily tally to a goal</h2>
+          <p class="use"><b>Viewer feels</b> Habit and streak. It looks like a step counter on the wrist; reaching the goal number feels like a small win.</p>
+          <p class="use"><b>Expects</b> A quick, light count climbing through the day and landing on the goal, with no heavy drama.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: snappy</span><span>100,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-07-career-total.html">
+        <div class="frame"><iframe data-src="od-07-career-total.html" title="Career total, season by season preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Sport</div>
+          <h2>07 · Career total, season by season</h2>
+          <p class="use"><b>Viewer feels</b> Scoreboard energy. Fans expect the run total to tick like a stadium board and the record season to stand out.</p>
+          <p class="use"><b>Expects</b> Fast reels, every season in the rail, and the record total in the accent.</p>
+          <div class="tags"><span>4 reels in turn</span><span>pace: snappy</span><span>100,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-08-lifetime-hours.html">
+        <div class="frame"><iframe data-src="od-08-lifetime-hours.html" title="Small habit, lifetime total preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Self-help · behaviour</div>
+          <h2>08 · Small habit, lifetime total</h2>
+          <p class="use"><b>Viewer feels</b> Self-reflection. A harmless daily habit turns into a number the viewer did not expect about their own life.</p>
+          <p class="use"><b>Expects</b> A small daily figure, then a bigger yearly one, then a lifetime total that makes them stop.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: relaxed</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-09-national-scale.html">
+        <div class="frame"><iframe data-src="od-09-national-scale.html" title="National scale preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Civic · population</div>
+          <h2>09 · National scale</h2>
+          <p class="use"><b>Viewer feels</b> Awe at size. Many reels are themselves the message: the viewer counts the digit places before reading the value.</p>
+          <p class="use"><b>Expects</b> A very long number in local grouping (lakh / crore), all digits shown, with the year-on-year rise.</p>
+          <div class="tags"><span>2 reels in turn</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-10-learners.html">
+        <div class="frame"><iframe data-src="od-10-learners.html" title="Learners reached preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Education · edtech</div>
+          <h2>10 · Learners reached</h2>
+          <p class="use"><b>Viewer feels</b> Social proof and belonging. “This many people learned here” lowers the doubt of a new learner.</p>
+          <p class="use"><b>Expects</b> A friendly climb from a small start to a big community, with the latest year highlighted.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-11-homes-built.html">
+        <div class="frame"><iframe data-src="od-11-homes-built.html" title="Built, phase by phase preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Construction · real estate</div>
+          <h2>11 · Built, phase by phase</h2>
+          <p class="use"><b>Viewer feels</b> Tangible effort. Each reel turn reads as another unit finished on site, which proves delivery rather than promise.</p>
+          <p class="use"><b>Expects</b> Concrete counts by phase (homes, floors, bricks), steady pace, the total in focus.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-12-collective-effort.html">
+        <div class="frame"><iframe data-src="od-12-collective-effort.html" title="Collective effort preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Environment</div>
+          <h2>12 · Collective effort</h2>
+          <p class="use"><b>Viewer feels</b> Hope and participation. Many small contributions add up; the viewer wants to be the next digit.</p>
+          <p class="use"><b>Expects</b> A calm, steady climb in a physical unit (kg, trees), with the latest total highlighted and a call to join.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: relaxed</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-13-orders-today.html">
+        <div class="frame"><iframe data-src="od-13-orders-today.html" title="Momentum through the day preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">E-commerce · business</div>
+          <h2>13 · Momentum through the day</h2>
+          <p class="use"><b>Viewer feels</b> Momentum and a little fear of missing out. A number still climbing during the day says “people are buying right now”.</p>
+          <p class="use"><b>Expects</b> Same-day checkpoints, quick reels, and the latest figure highlighted as if live.</p>
+          <div class="tags"><span>4 reels in turn</span><span>pace: snappy</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="od-14-requests-served.html">
+        <div class="frame"><iframe data-src="od-14-requests-served.html" title="Throughput at scale preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Tech · engineering</div>
+          <h2>14 · Throughput at scale</h2>
+          <p class="use"><b>Viewer feels</b> Technical credibility. Engineers trust exact counters, and an 8-digit reel feels like a real metrics board.</p>
+          <p class="use"><b>Expects</b> Western grouping (millions), exact numbers, quarter by quarter, with the reliability gain as the chip.</p>
+          <div class="tags"><span>3 reels in turn</span><span>pace: normal</span><span>100,000 grouping</span></div>
+        </div>
+      </a>
+    </div>
+  </div>
+<script src="../themes.js"></script>
+<script>
+(function () {
+  var THEMES = window.TIMELINE_THEMES || [];
+  var KEY = 'timeline-motion-theme-v1';
+  var q = new URLSearchParams(location.search).get('theme'), saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage unavailable */ }
+  var cur = THEMES.filter(function (t) { return t.id === (q || saved || window.TIMELINE_DEFAULT_THEME); })[0] || THEMES[0];
+  var bar = document.getElementById('themes');
+  var frames = [].slice.call(document.querySelectorAll('.frame iframe'));
+  bar.innerHTML = THEMES.map(function (t) {
+    return '<button data-id="' + t.id + '"><i style="background:linear-gradient(135deg,' + t.swatch[1] + ' 50%,' + t.swatch[0] + ' 50%)"></i>' + t.label + '</button>';
+  }).join('');
+  function apply() {
+    document.documentElement.dataset.theme = cur.id;
+    frames.forEach(function (f) { f.src = f.dataset.src + '?embed&theme=' + cur.id; });
+    [].forEach.call(bar.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.id === cur.id); });
+    try { localStorage.setItem(KEY, cur.id); } catch (e) { /* storage unavailable */ }
+  }
+  bar.onclick = function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    cur = THEMES.filter(function (t) { return t.id === b.dataset.id; })[0] || cur;
+    apply();
+  };
+  apply();
+})();
+</script>
+</body>
+</html>

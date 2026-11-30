@@ -1,0 +1,17 @@
+/* Stage + the few shell pieces the motion-set scenes use (heading, counting number, delta badge). The rest of each
+   set's styles come from its own *-fx.css; the HTML app chrome is deliberately NOT loaded here. */
+.ms-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; font-family: var(--font); color: var(--text); -webkit-font-smoothing: antialiased; }
+.ms-stage, .ms-stage * { box-sizing: border-box; }
+.ms-stage .ic { display: block; overflow: visible; }
+.ms-stage .hd { position: absolute; left: 96px; right: 96px; top: 64px; }
+.ms-stage .hd-k { font-size: 24px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--secondary); margin-bottom: 6px; }
+.ms-stage .hd-h { font-size: 56px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: var(--text); font-family: var(--font-heading); }
+.ms-stage .cn { display: inline-flex; align-items: baseline; white-space: nowrap; font-family: var(--font-heading); font-weight: 700; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ms-stage .cn-num { display: inline-grid; }
+.ms-stage .cn-num > * { grid-area: 1 / 1; font: inherit; justify-self: end; }
+.ms-stage .cn-num > i { visibility: hidden; }
+.ms-stage .cn-pre, .ms-stage .cn-suf { font-size: .6em; }
+.ms-stage .db { display: inline-flex; align-items: center; gap: 16px; }
+.ms-stage .db-pill { display: inline-flex; align-items: center; border-radius: var(--radius); color: var(--dc); font-family: var(--font-heading); font-weight: 700; line-height: 1.1; transform-origin: left center;
+  background: color-mix(in srgb, var(--dc) 16%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dc) 35%, transparent); font-variant-numeric: tabular-nums; }
+.ms-stage .db-l { color: var(--text-muted); font-family: var(--font); font-weight: 500; }

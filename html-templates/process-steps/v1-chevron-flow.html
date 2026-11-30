@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process Steps · Chevron Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="steps-core.css">
+<style>
+  /* Variant 1 — Chevron Flow
+     Staging: build-up → focus pass → settle.
+     Icon badges pop in a row and each one draws its icon on; arrows draw between them and a step card rises under each badge.
+     Then a glowing dot travels the row, filling the arrows and lighting one step at a time while the rest dim. */
+  .cf { --c: var(--primary); }
+  .cf-badge { position: absolute; width: 136px; height: 136px; margin: -68px 0 0 -68px; border-radius: 50%; background: var(--surface);
+    border: 7px solid var(--c); display: grid; place-items: center; color: var(--c); box-shadow: var(--shadow-card); }
+  .cf-num { position: absolute; right: -10px; top: -10px; min-width: 46px; height: 46px; padding: 0 11px; border-radius: 23px; background: var(--c); color: var(--on-accent);
+    font-weight: 800; font-size: 22px; display: grid; place-items: center; font-variant-numeric: tabular-nums; box-shadow: var(--shadow-card); }
+  .cf-ring { position: absolute; width: 136px; height: 136px; margin: -68px 0 0 -68px; border-radius: 50%; border: 4px solid var(--c); pointer-events: none; opacity: 0; }
+  .cf-stem { position: absolute; width: 4px; margin-left: -2px; background: var(--border); transform-origin: 50% 0; border-radius: 2px; }
+  .cf-card { position: absolute; background: var(--surface); border: 2px solid var(--border); border-radius: calc(var(--radius) * 1.25); box-shadow: var(--shadow-card); padding: 26px 28px 30px; }
+  .cf-title { font-size: 34px; font-weight: 800; line-height: 1.15; color: var(--text); }
+  .cf-text { margin-top: 10px; font-size: 24px; line-height: 1.4; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .cf-dot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--primary);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 30%, transparent), 0 0 34px color-mix(in srgb, var(--primary) 80%, transparent); }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="steps-core.js"></script>
+<script>
+TimelineMotion.mount({
+  id: 'chevron',
+  name: 'Chevron Flow',
+  maxItems: 6,
+
+  // build-up (0.9s + 0.6s/step) → focus pass (1.8s/step) → settle (1.4s)
+  duration: (n) => 0.9 + (n - 1) * 0.6 + 1.6 + n * 1.8 + 1.4,
+
+  build(stage, data, U) {
+    const { el, esc } = U;
+    const items = data.items, n = items.length;
+    const X0 = 140, X1 = 1780, slot = (X1 - X0) / n;
+    const cx = (i) => X0 + slot * (i + 0.5);
+    const Y = 420, R = 68, STEM = 46, CARD_TOP = Y + R + STEM;
+    const cardW = Math.min(340, slot - 40);
+
+    const T0 = 0.9, STAG = 0.6, FOCUS = 1.8;
+    const at = (i) => T0 + i * STAG;
+    const H0 = at(n - 1) + 1.6;
+    const focusStart = (i) => H0 + i * FOCUS;
+    const SETTLE = H0 + n * FOCUS;
+
+    const head = U.heading(stage, data);
+
+    // connectors live in one SVG layer behind the badges
+    const GAP = 16;
+    const seg = (i) => [cx(i) + R + GAP, cx(i + 1) - R - GAP];
+    const svg = el('div', '', `<svg width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible">
+      ${items.slice(0, -1).map((_, i) => {
+        const [a, b] = seg(i);
+        return `<line class="base" x1="${a}" y1="${Y}" x2="${b - 8}" y2="${Y}" stroke="var(--border)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+                <line class="fill" x1="${a}" y1="${Y}" x2="${b - 8}" y2="${Y}" stroke="${U.accent(i)}" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+                <polygon class="arrow" points="${b},${Y} ${b - 24},${Y - 15} ${b - 24},${Y + 15}" fill="var(--border)" opacity="0"/>`;
+      }).join('')}</svg>`);
+    stage.append(svg);
+    const bases = [...svg.querySelectorAll('.base')], fills = [...svg.querySelectorAll('.fill')], arrows = [...svg.querySelectorAll('.arrow')];
+
+    const dot = el('div', 'cf-dot');
+    const nodes = items.map((it, i) => {
+      const x = cx(i), c = U.accent(i);
+      const stem = el('div', 'cf-stem cf'); stem.style.cssText = `left:${x}px;top:${Y + R}px;height:${STEM}px;--c:${c}`;
+      const ring = el('div', 'cf-ring cf'); ring.style.cssText = `left:${x}px;top:${Y}px;--c:${c}`;
+      const badge = el('div', 'cf-badge cf', `${U.icon(it.icon, 58)}<div class="cf-num">${esc(it.date)}</div>`);
+      badge.style.cssText = `left:${x}px;top:${Y}px;--c:${c}`;
+      const card = el('div', 'cf-card cf', `<div class="cf-title">${esc(it.title)}</div>${it.text ? `<div class="cf-text">${esc(it.text)}</div>` : ''}`);
+      card.style.cssText = `left:${U.clamp(x - cardW / 2, 40, 1880 - cardW)}px;top:${CARD_TOP}px;width:${cardW}px;--c:${c}`;
+      stage.append(stem, card, ring, badge);
+      return { stem, ring, badge, card, c, icon: badge.querySelector('svg'), title: card.querySelector('.cf-title'), text: card.querySelector('.cf-text') };
+    });
+    stage.append(dot);
+
+    return function update(t) {
+      head(t);
+      const w = nodes.map((_, i) => U.window(t, focusStart(i), focusStart(i) + FOCUS + 0.2, 0.4));
+      const any = Math.min(1, w.reduce((a, b) => a + b, 0));
+
+      // the dot hops from badge to badge
+      let px = cx(0);
+      for (let k = 1; k < n; k++) px = U.lerp(px, cx(k), U.inOutCubic(U.p(t, focusStart(k) - 0.3, 0.75)));
+      const dotOn = U.p(t, H0 - 0.3, 0.3) * (1 - U.p(t, SETTLE + 0.1, 0.4));
+      dot.style.left = px + 'px'; dot.style.top = Y + 'px'; dot.style.opacity = dotOn;
+      dot.style.transform = `scale(${1 + 0.18 * Math.sin(t * 7)})`;
+
+      nodes.forEach((nd, i) => {
+        const s0 = at(i);
+        const dim = 1 - 0.55 * U.clamp(any - w[i]);
+
+        const pop = U.p(t, s0, 0.5);
+        nd.badge.style.transform = `scale(${pop > 0 ? U.outBack(pop) * (1 + 0.12 * w[i]) : 0})`;
+        nd.badge.style.background = `color-mix(in srgb, ${nd.c} ${w[i] * 100}%, var(--surface))`;
+        nd.badge.style.color = w[i] > 0.5 ? 'var(--on-accent)' : nd.c;
+        nd.badge.style.opacity = dim;
+        nd.badge.style.boxShadow = w[i] > 0.05 ? `0 0 ${46 * w[i]}px color-mix(in srgb, ${nd.c} ${70 * w[i]}%, transparent)` : 'var(--shadow-card)';
+        U.draw(nd.icon, U.p(t, s0 + 0.15, 0.7));
+
+        // pulse ring while this step is lit
+        const ph = ((t - focusStart(i)) * 1.15) % 1;
+        nd.ring.style.opacity = w[i] * (1 - ph) * 0.85;
+        nd.ring.style.transform = `scale(${1 + ph * 0.6})`;
+
+        nd.stem.style.transform = `scaleY(${U.outCubic(U.p(t, s0 + 0.25, 0.3))})`;
+        nd.stem.style.background = w[i] > 0.5 ? nd.c : 'var(--border)';
+        nd.stem.style.opacity = dim;
+
+        const rise = U.outExpo(U.p(t, s0 + 0.3, 0.75));
+        nd.card.style.opacity = U.p(t, s0 + 0.3, 0.3) * dim;
+        nd.card.style.transform = `translateY(${(1 - rise) * 46 - w[i] * 10}px) scale(${1 + 0.05 * w[i]})`;
+        nd.card.style.borderColor = w[i] > 0.4 ? nd.c : 'var(--border)';
+        nd.card.style.boxShadow = w[i] > 0.4 ? `0 24px 60px color-mix(in srgb, ${nd.c} 30%, transparent)` : 'var(--shadow-card)';
+        nd.card.style.zIndex = w[i] > 0.4 ? 2 : 1;
+
+        const ti = U.outCubic(U.p(t, s0 + 0.55, 0.5));
+        nd.title.style.opacity = ti; nd.title.style.transform = `translateY(${(1 - ti) * 14}px)`;
+        if (nd.text) { const tx = U.outCubic(U.p(t, s0 + 0.68, 0.5)); nd.text.style.opacity = tx; nd.text.style.transform = `translateY(${(1 - tx) * 14}px)`; }
+      });
+
+      // arrows draw in with the build-up, then fill as the dot passes
+      bases.forEach((b, i) => {
+        const d = U.outCubic(U.p(t, at(i) + 0.4, 0.5));
+        b.style.strokeDashoffset = 1 - d;
+        arrows[i].setAttribute('opacity', d > 0.95 ? 1 : 0);
+        const [a, e] = seg(i);
+        const f = U.clamp((px - a) / (e - a));
+        fills[i].style.strokeDashoffset = 1 - f;
+        arrows[i].setAttribute('fill', f > 0.98 ? U.accent(i) : 'var(--border)');
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

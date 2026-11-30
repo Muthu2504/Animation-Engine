@@ -1,0 +1,285 @@
+/* Stats · Motion set — variant styles. Colours come from themes.css; sizes follow the 1920×1080 stage. */
+.fx-world { position: absolute; inset: 0; transform-origin: 50% 55%; }
+.fx-w { display: inline-block; }
+.fx-m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .14em; margin-bottom: -.14em; }
+.fx-aff { font-size: .55em; margin: 0 .04em; opacity: .85; }
+.fx-n { font-variant-numeric: tabular-nums; }
+
+/* ── 1 · Tape measure ───────────────────────────────────── */
+.tp-rail { position: absolute; left: 0; right: 0; top: 610px; height: 240px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.tp-tape { position: absolute; left: 0; top: 0; height: 150px; background-repeat: repeat-x;
+  background-color: color-mix(in srgb, var(--surface) 85%, transparent);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--text) 30%, transparent) 0 2px, transparent 2px), linear-gradient(90deg, color-mix(in srgb, var(--text) 55%, transparent) 0 3px, transparent 3px);
+  box-shadow: inset 0 -2px 0 var(--border), inset 0 2px 0 var(--border); }
+.tp-mark { position: absolute; top: 72px; transform: translateX(-50%); font-size: 26px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tp-band { position: absolute; top: 0; height: 150px; background: color-mix(in srgb, var(--secondary) 18%, transparent); box-shadow: inset 3px 0 0 var(--secondary); }
+.tp-flag { position: absolute; top: 112px; transform-origin: 50% 0; }
+.tp-flag i { position: absolute; left: -2px; top: 0; width: 4px; height: 38px; background: var(--primary); border-radius: 2px; }
+.tp-flag span { position: absolute; left: -2px; top: 0; padding: 4px 12px; border-radius: 0 10px 10px 0; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--on-accent); background: var(--primary); display: flex; gap: 8px; align-items: baseline; }
+.tp-flag b { font-size: 18px; font-weight: 800; }
+.tp-flag.hi i, .tp-flag.hi span { background: var(--secondary); }
+.tp-needle { position: absolute; left: 958px; top: 585px; width: 4px; height: 200px; border-radius: 2px; background: var(--secondary); box-shadow: 0 0 18px color-mix(in srgb, var(--secondary) 60%, transparent); }
+.tp-needle i { position: absolute; left: -12px; top: -14px; border: 14px solid transparent; border-top: 18px solid var(--secondary); border-bottom: 0; }
+.tp-num { position: absolute; left: 0; right: 0; top: 215px; text-align: center; font-family: var(--font-heading); font-weight: 800; font-size: 190px; line-height: 1; letter-spacing: -.035em; color: var(--text); font-variant-numeric: tabular-nums; }
+.tp-num .fx-aff, .tp-num.hi { color: var(--primary); }
+.tp-label { position: absolute; left: 0; right: 0; top: 430px; text-align: center; font-size: 44px; font-weight: 600; color: var(--text-muted); }
+.tp-delta { position: absolute; left: 50%; top: 500px; transform: translateX(-50%); }
+
+/* ── 2 · Unit swarm ─────────────────────────────────────── */
+.sw-field { position: absolute; inset: 0; }
+.sw-slot { position: absolute; width: 42px; height: 42px; border-radius: 28%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text) 8%, transparent); }
+.sw-dot { position: absolute; left: 0; top: 0; background: var(--muted); }
+.sw-dot.on { background: var(--ac, var(--primary)); box-shadow: 0 0 22px color-mix(in srgb, var(--ac, var(--primary)) 55%, transparent); }
+.sw-dot.old { background: color-mix(in srgb, var(--ac, var(--primary)) 62%, var(--surface)); }
+.sw-legend { position: absolute; left: 204px; top: 948px; display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 600; color: var(--text-muted); }
+.sw-legend i { width: 26px; height: 26px; border-radius: 28%; background: var(--primary); display: inline-block; }
+.sw-panel { position: absolute; left: 1000px; top: 330px; width: 820px; height: 600px; }
+.sw-beat { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; gap: 14px; }
+.sw-idx { font-size: 24px; font-weight: 700; letter-spacing: .14em; color: var(--secondary); }
+.sw-num { font-family: var(--font-heading); font-weight: 800; font-size: 200px; line-height: .95; letter-spacing: -.035em; color: var(--text); white-space: nowrap; }
+.sw-num.hi, .sw-num .fx-aff { color: var(--primary); }
+.sw-label { font-size: 44px; font-weight: 600; color: var(--text-muted); max-width: 760px; }
+.sw-delta { margin-top: 10px; }
+
+/* ── 3 · Liquid tubes ───────────────────────────────────── */
+.tb { position: absolute; --glow: 0; filter: none; }
+.tb svg { display: block; overflow: visible; filter: drop-shadow(0 0 calc(var(--glow) * 40px) color-mix(in srgb, var(--ac) 70%, transparent)); }
+.tb-glass { fill: color-mix(in srgb, var(--surface) 55%, transparent); }
+.tb-rim { fill: none; stroke: color-mix(in srgb, var(--text) 16%, transparent); stroke-width: 3; }
+.tb-shine { fill: #fff; opacity: .28; }
+.tb-back { fill: var(--ac); opacity: .35; }
+.tb-b { fill: #fff; }
+.tb-tag { position: absolute; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-heading); font-weight: 800; font-size: 64px; letter-spacing: -.02em; color: var(--text); }
+.tb.hi + .tb-tag { color: var(--secondary); }
+.tb-label { position: absolute; transform: translateX(-50%); width: 260px; text-align: center; font-size: 28px; font-weight: 600; color: var(--text-muted); line-height: 1.2; }
+
+/* ── 4 · Bubble pack ────────────────────────────────────── */
+.bp-bub { position: absolute; left: 0; top: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--ac) 30%, var(--surface)), color-mix(in srgb, var(--ac) 12%, var(--surface)) 62%, color-mix(in srgb, var(--ac) 22%, var(--surface)));
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ac) 45%, transparent), var(--shadow-card); }
+.bp-bub.on { background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--ac) 70%, #fff), var(--ac) 70%);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--ac) 16%, transparent), 0 24px 70px color-mix(in srgb, var(--ac) 40%, transparent); }
+.bp-num { font-family: var(--font-heading); font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--text); white-space: nowrap; }
+.bp-label { font-weight: 600; color: var(--text-muted); max-width: 80%; line-height: 1.15; }
+.bp-bub.on .bp-num, .bp-bub.on .bp-label { color: var(--on-accent); }
+.bp-delta { margin-top: 6px; }
+
+/* ── 5 · Scale zoom ─────────────────────────────────────── */
+.zs-view { position: absolute; left: 0; top: 0; width: 960px; height: 1080px; overflow: hidden; clip-path: inset(190px 0 0 0); }
+.zs-sq { position: absolute; border-radius: 6px; box-sizing: border-box; border: 3px solid color-mix(in srgb, var(--ac) 45%, transparent);
+  background: color-mix(in srgb, var(--ac) 5%, transparent); transition: none; }
+.zs-sq.on { border-color: var(--ac); background: linear-gradient(135deg, color-mix(in srgb, var(--ac) 26%, transparent), color-mix(in srgb, var(--ac) 8%, transparent));
+  box-shadow: 0 0 60px color-mix(in srgb, var(--ac) 30%, transparent); }
+.zs-tag { position: absolute; right: 14px; top: 12px; display: flex; flex-direction: column; align-items: flex-end; font-weight: 800; color: var(--text); white-space: nowrap; letter-spacing: -.01em; }
+.zs-tag em { font-style: normal; font-size: .62em; font-weight: 600; color: var(--text-muted); }
+.zs-panel { position: absolute; left: 1010px; top: 360px; width: 820px; height: 600px; }
+.zs-beat { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; gap: 14px; }
+.zs-num { font-family: var(--font-heading); font-weight: 800; font-size: 184px; line-height: .95; letter-spacing: -.035em; color: var(--text); white-space: nowrap; }
+.zs-num .fx-aff, .zs-num.hi { color: var(--primary); }
+.zs-label { font-size: 44px; font-weight: 600; color: var(--text-muted); }
+.zs-ratio { font-size: 32px; font-weight: 600; color: var(--text-muted); }
+.zs-ratio b { font-size: 48px; font-weight: 800; color: var(--secondary); margin-right: 8px; }
+.zs-delta { margin-top: 6px; }
+
+/* ── 6 · Comet trail ────────────────────────────────────── */
+.cm-view { position: absolute; left: 0; width: 1920px; overflow: hidden; }
+.cm-world { position: absolute; left: 0; top: 0; width: 1920px; height: 100%; transform-origin: 0 0; }
+.cm-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.cm-level { stroke: var(--secondary); stroke-width: 2.5; stroke-dasharray: 3 9; stroke-linecap: round; }
+.cm-axtag { position: absolute; left: 0; top: 0; padding: 6px 14px; border-radius: 10px; white-space: nowrap; font-size: 28px; font-weight: 800; color: var(--secondary);
+  background: color-mix(in srgb, var(--secondary) 14%, var(--surface)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--secondary) 40%, transparent); }
+.cm-grid line { stroke: color-mix(in srgb, var(--text) 9%, transparent); stroke-width: 2; stroke-dasharray: 4 10; }
+.cm-area { fill: url(#cmA); }
+.cm-line { fill: none; stroke: var(--primary); stroke-width: 7; stroke-linecap: round; }
+.cm-glow { fill: none; stroke: var(--primary); stroke-width: 26; stroke-linecap: round; opacity: .22; filter: blur(10px); }
+.cm-comet { position: absolute; left: 0; top: 0; }
+.cm-head { position: absolute; width: 30px; height: 30px; left: -15px; top: -15px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 7px var(--primary), 0 0 36px 10px color-mix(in srgb, var(--primary) 70%, transparent); }
+.cm-halo { position: absolute; width: 220px; height: 220px; left: -110px; top: -110px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 32%, transparent), transparent); }
+.cm-bubble { position: absolute; left: 0; top: 0; padding: 12px 26px; border-radius: 20px; white-space: nowrap; font-family: var(--font-heading); font-weight: 800; font-size: 60px; letter-spacing: -.02em; line-height: 1;
+  color: var(--on-accent); background: var(--primary); box-shadow: 0 16px 40px color-mix(in srgb, var(--primary) 35%, transparent); }
+.cm-pin { position: absolute; width: 0; height: 0; }
+.cm-dot { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 6px var(--primary); }
+.cm-pin.hi .cm-dot { box-shadow: inset 0 0 0 6px var(--secondary), 0 0 24px var(--secondary); }
+.cm-ring { position: absolute; left: 0; top: 0; width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--primary); opacity: 0; }
+.cm-pl { position: absolute; left: 0; top: 30px; transform-origin: 50% 0; translate: -50% 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+.cm-pl b { font-size: 38px; font-weight: 800; color: var(--text); letter-spacing: -.02em; }
+.cm-pl span { font-size: 22px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; }
+.cm-pin.hi .cm-pl b { color: var(--secondary); }
+
+/* ── 7 · Odometer ───────────────────────────────────────── */
+.od-layer { position: absolute; left: 0; right: 0; top: 190px; bottom: 170px; display: flex; align-items: center; justify-content: center; transform-origin: 50% 50%; }
+.od-stack { display: flex; flex-direction: column; align-items: center; gap: 18px; transform-origin: 50% 100%; }
+.od-num { display: inline-flex; align-items: baseline; font-family: var(--font-heading); font-weight: 800; font-size: 236px; line-height: 1; letter-spacing: -.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+.od-layer.hi .od-num { color: var(--primary); }
+.od-col { position: relative; display: inline-block; height: 1em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(transparent 0, #000 14%, #000 86%, transparent 100%); }
+.od-ghost { visibility: hidden; display: block; line-height: 1; }
+.od-strip { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; }
+.od-strip > span { display: block; height: 1em; line-height: 1; }
+.od-sep { color: var(--text-muted); }
+.od-aff { font-size: .5em; color: var(--primary); margin: 0 .05em; align-self: center; }
+.od-label { font-size: 44px; font-weight: 600; color: var(--text-muted); letter-spacing: -.01em; }
+.od-delta { margin-top: 4px; }
+.od-halo { position: absolute; left: 50%; top: 46%; width: 980px; height: 560px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 22%, transparent), transparent); }
+.od-rail { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: flex-start; gap: 20px; }
+.od-chip { display: flex; flex-direction: column; gap: 2px; padding: 14px 26px; border-radius: 18px; min-width: 190px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent); box-shadow: var(--shadow-card), inset 0 0 0 1.5px var(--border); opacity: 0; }
+.od-chip b { font-size: 40px; font-weight: 800; color: var(--text); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.od-chip span { font-size: 20px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; }
+
+/* Axis + legend: values and labels always readable */
+.cm-tick { position: absolute; transform: translate(0, -50%); font-size: 24px; font-weight: 600; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; }
+.cm-x { position: absolute; transform: translateX(-50%); font-size: 22px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; opacity: 0; }
+.bp-leg { position: absolute; left: 1430px; top: 300px; width: 400px; display: flex; flex-direction: column; gap: 14px; }
+.bp-row { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); font-size: 28px; color: var(--text); opacity: 0; }
+.bp-row.on { box-shadow: var(--shadow-raised), inset 0 0 0 2px var(--primary); }
+.bp-row i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+.bp-row span { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bp-row b { font-weight: 800; white-space: nowrap; }
+
+.cm-xt, .cm-yt { position: absolute; font-size: 24px; font-weight: 700; color: var(--text); white-space: nowrap; opacity: 0; }
+.cm-xt { transform: translateX(-50%); }
+.cm-yt { transform: translateX(-100%); font-size: 22px; color: var(--text-muted); max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Context (axis titles, scales, keys) shared by the variants */
+.ctx { opacity: 0; color: var(--text-muted); white-space: nowrap; }
+.ctx-under { position: absolute; text-align: center; font-size: 26px; font-weight: 700; color: var(--text); }
+.ctx-under span { font-weight: 500; color: var(--text-muted); }
+.ctx-inline { display: inline; margin-left: 10px; font-size: 24px; font-weight: 600; }
+.ctx-tick { position: absolute; transform: translate(-100%, -50%); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; padding-right: 10px; }
+.ctx-axis { position: absolute; width: 2px; background: color-mix(in srgb, var(--text) 18%, transparent); }
+.ctx-ytitle { position: absolute; transform: translate(-50%, -50%) rotate(-90deg); font-size: 24px; font-weight: 700; color: var(--text); }
+.ctx-xtitle { position: absolute; transform: translateX(-50%); font-size: 24px; font-weight: 700; color: var(--text); }
+.ctx-legtitle { font-size: 22px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; white-space: normal; }
+
+/* ── Explainers added by TEMPLATE-RULES (span chip, colour key, focus card, level mark) ── */
+.tp-span { position: absolute; top: 778px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap; opacity: 0;
+  padding: 8px 18px; border-radius: 999px; font-size: 22px; font-weight: 600; color: var(--text); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 2px color-mix(in srgb, var(--secondary) 45%, transparent); }
+.tp-span i { font-style: normal; color: var(--secondary); font-weight: 800; }
+.tp-span b { margin-left: 6px; font-size: 26px; font-weight: 800; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.sw-idx { display: flex; align-items: center; gap: 12px; }
+.sw-idx i { width: 22px; height: 22px; border-radius: 28%; display: inline-block; }
+.sw-key { position: absolute; left: 1000px; top: 952px; width: 860px; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 22px; font-weight: 600; color: var(--text-muted); }
+.sw-key span { display: inline-flex; align-items: center; gap: 8px; opacity: 0; white-space: nowrap; }
+.sw-key span.on { color: var(--text); }
+.sw-key i { width: 18px; height: 18px; border-radius: 28%; display: inline-block; }
+.sw-key b { color: var(--text); font-weight: 800; }
+.tb-tag { line-height: 1; }
+.tb-mark { position: absolute; height: 0; border-top: 3px dashed var(--ac, var(--secondary)); opacity: 0; border-color: color-mix(in srgb, var(--text) 45%, transparent); }
+.fx-call { position: absolute; width: 400px; padding: 20px 24px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-raised, var(--shadow-card)), inset 0 0 0 2px color-mix(in srgb, var(--secondary) 35%, transparent);
+  display: flex; flex-direction: column; gap: 6px; opacity: 0; z-index: 20; white-space: normal; }
+.fx-call.to-left { translate: -100% 0; }
+.fx-call.up { translate: 0 -100%; } .fx-call.to-left.up { translate: -100% -100%; }
+.fx-call b { font-family: var(--font-heading); font-size: 48px; font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--text); }
+.fx-call b .fx-aff { color: var(--secondary); }
+.fx-call > span { font-size: 24px; font-weight: 700; color: var(--text-muted); }
+.fx-call em { font-style: normal; font-size: 20px; font-weight: 700; color: var(--positive); }
+.fx-call em.down { color: var(--negative, #d9534f); }
+.fx-call p { margin: 6px 0 0; font-size: 22px; line-height: 1.35; font-weight: 500; color: var(--text); }
+.cm-pin.focus .cm-dot { transform: translate(-50%, -50%) scale(1.5) !important; box-shadow: inset 0 0 0 6px var(--secondary), 0 0 0 10px color-mix(in srgb, var(--secondary) 18%, transparent), 0 0 30px var(--secondary); }
+.cm-pin.focus .cm-pl b { color: var(--secondary); }
+
+/* ── 4 · Bento split ───────────────────────────────────── */
+.bn-board { position: absolute; inset: 0; }
+.bn-slot { position: absolute; border-radius: 28px; border: 2px dashed color-mix(in srgb, var(--text) 16%, transparent); opacity: 0; }
+.bn-tile { position: absolute; box-sizing: border-box; border-radius: 28px; padding: 22px 26px; overflow: hidden; opacity: 0; transform-origin: 50% 50%;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 18%, var(--surface)), color-mix(in srgb, var(--ac) 8%, var(--surface)));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ac) 35%, transparent), var(--shadow-card); }
+.bn-tile.on { background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 88%, #fff), var(--ac));
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--ac) 18%, transparent), 0 24px 60px color-mix(in srgb, var(--ac) 35%, transparent); }
+.bn-pct { font-family: var(--font-heading); font-weight: 800; letter-spacing: -.03em; line-height: .95; color: var(--text); font-variant-numeric: tabular-nums; }
+.bn-lab { font-weight: 700; color: var(--text); line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bn-val { font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.bn-note { margin: 8px 0 0; font-size: 22px; line-height: 1.35; color: inherit; max-width: 560px; opacity: 0; }
+.bn-delta { margin-top: 6px; }
+.bn-tile.on .bn-pct, .bn-tile.on .bn-lab, .bn-tile.on .bn-val, .bn-tile.on .bn-note { color: var(--on-accent); }
+.bn-foot { position: absolute; left: 129px; right: 129px; top: 976px; display: flex; gap: 40px; align-items: baseline; font-size: 24px; }
+.bn-total { font-weight: 700; color: var(--text); opacity: 0; white-space: nowrap; }
+.bn-cap { display: inline-flex; gap: 10px; align-items: baseline; color: var(--text); opacity: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bn-cap i { width: 16px; height: 16px; border-radius: 30%; display: inline-block; align-self: center; }
+
+/* ── 2b · Unit split ───────────────────────────────────── */
+.sw-dot.all { background: var(--ac, var(--primary)); box-shadow: none; }
+.sw-share { font-size: 30px; font-weight: 600; color: var(--text-muted); }
+.sw-share b { font-size: 40px; font-weight: 800; margin-right: 6px; }
+
+/* ── 6b · Marked zones ─────────────────────────────────── */
+.mz-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.mz-grid line { stroke: color-mix(in srgb, var(--text) 9%, transparent); stroke-width: 2; stroke-dasharray: 4 10; }
+.mz-area { fill: color-mix(in srgb, var(--primary) 10%, transparent); opacity: 0; }
+.mz-line { fill: none; stroke: var(--primary); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.mz-target { stroke: var(--negative, #d9534f); stroke-width: 2.5; stroke-dasharray: 10 8; }
+.mz-tick { position: absolute; transform: translate(0, -50%); font-size: 22px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mz-ttag { position: absolute; transform: translate(-100%, -50%); font-size: 20px; font-weight: 800; color: var(--negative, #d9534f); padding: 4px 10px; border-radius: 8px;
+  background: color-mix(in srgb, var(--negative, #d9534f) 12%, var(--surface)); }
+.mz-band { position: absolute; border-radius: 22px; transform-origin: 50% 100%; opacity: 0;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--secondary) 16%, transparent) 0 14px, color-mix(in srgb, var(--secondary) 8%, transparent) 14px 28px);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--secondary) 40%, transparent); }
+.mz-band.miss { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--negative, #d9534f) 16%, transparent) 0 14px, color-mix(in srgb, var(--negative, #d9534f) 7%, transparent) 14px 28px);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--negative, #d9534f) 45%, transparent); }
+.mz-band.on { box-shadow: inset 0 0 0 3px var(--secondary), 0 0 40px color-mix(in srgb, var(--secondary) 25%, transparent); }
+.mz-band.miss.on { box-shadow: inset 0 0 0 3px var(--negative, #d9534f), 0 0 40px color-mix(in srgb, var(--negative, #d9534f) 25%, transparent); }
+.mz-badge { position: absolute; left: 12px; bottom: 12px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal;
+  font-size: 18px; font-weight: 800; color: var(--on-accent); background: var(--secondary); }
+.mz-band.miss .mz-badge { background: var(--negative, #d9534f); }
+.mz-card { position: absolute; translate: -50% -100%; display: flex; gap: 14px; align-items: flex-start; width: 380px; padding: 16px 20px; border-radius: 18px; opacity: 0; z-index: 5;
+  background: var(--surface); box-shadow: var(--shadow-raised, var(--shadow-card)), inset 0 0 0 2px color-mix(in srgb, var(--secondary) 40%, transparent); }
+.mz-card.miss { box-shadow: var(--shadow-raised, var(--shadow-card)), inset 0 0 0 2px color-mix(in srgb, var(--negative, #d9534f) 45%, transparent); }
+.mz-card em { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 18px; font-weight: 800; color: var(--on-accent); background: var(--secondary); }
+.mz-card.miss em { background: var(--negative, #d9534f); }
+.mz-card b { display: block; font-size: 24px; font-weight: 800; color: var(--text); }
+.mz-card span { display: block; font-size: 18px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+.mz-card p { margin: 6px 0 0; font-size: 20px; line-height: 1.35; color: var(--text); }
+.mz-pt { position: absolute; width: 0; height: 0; opacity: 0; }
+.mz-pt i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 6px var(--primary); }
+.mz-pt.miss i { box-shadow: inset 0 0 0 6px var(--negative, #d9534f); }
+.mz-pt.focus i { box-shadow: inset 0 0 0 6px var(--secondary), 0 0 0 9px color-mix(in srgb, var(--secondary) 20%, transparent); }
+.mz-pt.miss.focus i { box-shadow: inset 0 0 0 6px var(--negative, #d9534f), 0 0 0 9px color-mix(in srgb, var(--negative, #d9534f) 20%, transparent); }
+.mz-pt b { position: absolute; left: 0; bottom: 18px; translate: -50% 0; white-space: nowrap; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+.mz-pt.miss b { color: var(--negative, #d9534f); }
+.mz-x { position: absolute; transform: translateX(-50%); font-size: 22px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+.mz-sum { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 26px; font-weight: 600; color: var(--text-muted); opacity: 0; }
+.mz-sum b { color: var(--text); font-weight: 800; }
+
+/* focus card pinned to its point (Comet Trail): centred on the dot with a small pointer */
+.fx-call.pin-up, .fx-call.pin-down { width: 340px; padding: 16px 20px; gap: 4px; }
+.fx-call.pin-up { translate: -50% -100%; } .fx-call.pin-down { translate: -50% 0; }
+.fx-call.pin-up b, .fx-call.pin-down b { font-size: 40px; }
+.fx-call.pin-up::after, .fx-call.pin-down::after { content: ""; position: absolute; left: calc(50% + var(--tail, 0px)); width: 16px; height: 16px; background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--secondary) 35%, transparent); translate: -50% 0; rotate: 45deg; }
+.fx-call.pin-up::after { bottom: -10px; border-top: 0; border-left: 0; }
+.fx-call.pin-down::after { top: -10px; border-bottom: 0; border-right: 0; }
+
+/* Tape Measure: the tape as it is pulled out of its case (0 hook → needle), forward ▶ vs wound back ◀, unit line */
+.tp-blade { position: absolute; top: 140px; height: 10px; border-radius: 0 5px 5px 0; background: var(--primary); z-index: 1; }
+.tp-hook { position: absolute; left: -12px; top: 0; width: 12px; height: 150px; border-radius: 6px 0 0 6px; background: color-mix(in srgb, var(--text) 70%, transparent); }
+.tp-band.back { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tertiary) 30%, transparent) 0 12px, color-mix(in srgb, var(--tertiary) 10%, transparent) 12px 24px); box-shadow: inset -3px 0 0 var(--tertiary); }
+.tp-span.back { box-shadow: var(--shadow-card), inset 0 0 0 2px color-mix(in srgb, var(--tertiary) 55%, transparent); }
+.tp-span.back i, .tp-span.back b { color: var(--tertiary); }
+.tp-needle.back { background: var(--tertiary); box-shadow: 0 0 18px color-mix(in srgb, var(--tertiary) 60%, transparent); }
+.tp-needle.back i { border-top-color: var(--tertiary); }
+.tp-unit { position: absolute; left: 0; right: 0; top: 178px; text-align: center; font-size: 26px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+
+/* Tape Measure: readable start / end values (bigger flags, a start tag at the 0 hook, both ends in the span chip) */
+.tp-flag i { height: 46px; }
+.tp-flag span { padding: 6px 16px 7px; font-size: 20px; gap: 10px; }
+.tp-flag b { font-size: 28px; }
+.tp-flag.start i, .tp-flag.start span { background: var(--text); }
+.tp-span { top: 790px; padding: 10px 24px; gap: 14px; font-size: 24px; }
+.tp-span span { display: inline-flex; align-items: baseline; gap: 10px; }
+.tp-span em { font-style: normal; font-size: 34px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tp-span i { font-size: 30px; }
+.tp-span b { font-size: 34px; }
+
+/* Tape Measure, decluttered: value-only flags hang below the tape (clear of the pulled-out line); the chip carries only the change */
+.tp-flag { top: 150px; }
+.tp-flag i { top: 0; height: 16px; width: 3px; left: -1.5px; }
+.tp-flag span { top: 16px; left: -1.5px; padding: 5px 14px 6px; border-radius: 0 10px 10px 10px; }
+.tp-flag b { font-size: 26px; }
+.tp-blade { top: 144px; height: 6px; border-radius: 0 3px 3px 0; }
+.tp-span { top: 838px; padding: 8px 22px; gap: 12px; font-size: 24px; }
+.tp-span b { margin-left: 0; font-size: 32px; }
+.tp-span span { color: var(--text-muted); font-weight: 600; }

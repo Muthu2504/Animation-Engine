@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline Pacing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="timeline-core.css">
+<style>
+  /* Pacing — one event = one beat. Every beat is staged along three independent axes, so the same content
+     can match the rhythm of the narration:
+       framing   : full-bleed · split-screen · picture-in-picture · floating card
+       density   : impact (1–3 words, huge) · standard (headline + text) · detail (bullets)
+       entrance  : cut · slide · reveal (masked wipe) · pop
+     Entrances and exits have FIXED durations; only the hold changes with density (same rule as the Remotion components). */
+  .pc-layer { position: absolute; inset: 0; }
+  .pc-img { position: absolute; overflow: hidden; }
+  .pc-img img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; }
+  .pc-img.frame { border-radius: calc(var(--radius) * 1.5); border: 2px solid var(--border); box-shadow: var(--shadow-raised); }
+  .pc-shade { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 40%, transparent 72%),
+                linear-gradient(0deg, color-mix(in srgb, var(--bg) 95%, transparent) 0%, transparent 34%),
+                linear-gradient(180deg, color-mix(in srgb, var(--bg) 78%, transparent) 0%, transparent 20%); }
+  .pc-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 58%, transparent); pointer-events: none; }
+  .pc-pos { position: absolute; }
+  .pc-pos.center { display: flex; flex-direction: column; justify-content: center; }
+  .pc-copy { display: flex; flex-direction: column; }
+  .pc-copy.mid { align-items: center; text-align: center; }
+  .pc-rule { width: 96px; height: 8px; border-radius: 4px; background: var(--secondary); margin-bottom: 26px; }
+  .pc-copy.mid .pc-rule { margin-left: auto; margin-right: auto; }
+  .pc-date { font-weight: 800; letter-spacing: -.04em; line-height: .95; font-variant-numeric: tabular-nums; color: var(--date); }
+  .pc-title { font-weight: 800; letter-spacing: -.02em; line-height: 1.08; color: var(--text); }
+  .pc-text { margin-top: 16px; line-height: 1.45; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .pc-bul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; color: var(--text-muted); line-height: 1.35; }
+  .pc-bul li { position: relative; padding-left: 36px; }
+  .pc-bul li::before { content: ''; position: absolute; left: 2px; top: .5em; width: 15px; height: 15px; border-radius: 50%; background: var(--primary); }
+  .pc-card { position: absolute; left: 50%; top: 540px; transform: translate(-50%, -49%); background: var(--surface); border: 2px solid var(--border);
+    border-radius: calc(var(--radius) * 1.6); box-shadow: var(--shadow-raised); overflow: hidden; }
+  .pc-card .pc-cardimg { position: relative; height: 270px; overflow: hidden; }
+  .pc-card .pc-cardimg img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; }
+  .pc-card .pc-body { padding: 40px 64px 46px; }
+  .pc-pip { position: absolute; right: 120px; bottom: 170px; overflow: hidden; border-radius: calc(var(--radius) * 1.3); border: 3px solid var(--surface); box-shadow: var(--shadow-raised); }
+  .pc-pip img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; }
+
+  /* persistent chrome */
+  .pc-head { position: absolute; left: 120px; top: 56px; z-index: 5; }
+  .pc-kicker { font-size: 22px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--secondary); }
+  .pc-heading { margin-top: 4px; font-size: 36px; font-weight: 700; color: var(--text); }
+  .pc-count { position: absolute; right: 120px; top: 56px; z-index: 5; font-size: 26px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .pc-count b { font-size: 60px; font-weight: 800; color: var(--text); }
+  .pc-bar { position: absolute; left: 120px; width: 1680px; top: 1004px; height: 0; z-index: 5; }
+  .pc-bar-line, .pc-bar-fill { position: absolute; left: 0; top: -3px; height: 6px; border-radius: 3px; }
+  .pc-bar-line { width: 100%; background: color-mix(in srgb, var(--text) 22%, transparent); }
+  .pc-bar-fill { width: 0; background: var(--primary); }
+  .pc-tick { position: absolute; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--bg); border: 4px solid color-mix(in srgb, var(--text) 55%, transparent); }
+  .pc-tlabel { position: absolute; top: -50px; transform: translateX(-50%); font-size: 22px; font-weight: 700; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="timeline-core.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ── The three pacing axes ────────────────────────────────────────────────
+  const AXES = {
+    framing: [['auto', 'Auto (director)'], ['full-bleed', 'Full-bleed'], ['split', 'Split-screen'], ['pip', 'Picture-in-picture'], ['floating', 'Floating card']],
+    density: [['auto', 'Auto (from text length)'], ['impact', 'Impact · 1–3 words, huge'], ['standard', 'Standard · headline + text'], ['detail', 'Detail · bullets']],
+    entrance: [['auto', 'Auto (director)'], ['cut', 'Cut · instant'], ['slide', 'Slide · directional'], ['reveal', 'Reveal · masked wipe'], ['pop', 'Pop · spring scale']],
+  };
+  // What each density prefers, in order. The director rotates through them (least recently used first), never repeating the previous shot.
+  const FRAMING_PREF = {
+    impact: ['full-bleed', 'floating', 'split', 'pip'],
+    standard: ['split', 'floating', 'full-bleed', 'pip'],
+    detail: ['split', 'pip', 'floating', 'full-bleed'],
+  };
+  const ENTRANCE_PREF = {
+    impact: ['pop', 'cut', 'reveal', 'slide'],
+    standard: ['slide', 'reveal', 'pop', 'cut'],
+    detail: ['reveal', 'slide', 'pop', 'cut'],
+  };
+  // Fixed durations (seconds). Only the hold stretches with the narration.
+  const ENTER = { cut: 0, pop: 0.5, slide: 0.65, reveal: 0.75 };
+  const EXIT = { cut: 0, pop: 0.3, slide: 0.4, reveal: 0.5 };
+  const HOLD = { impact: 1.9, standard: 3.3, detail: 5.0 };
+  // Type sizes (px at 1920×1080) per density, before the framing's scale factor.
+  const TYPE = { impact: { date: 270, title: 96, text: 0 }, standard: { date: 150, title: 72, text: 34 }, detail: { date: 100, title: 58, text: 32 } };
+
+  const words = (s) => (String(s || '').trim().match(/\S+/g) || []).length;
+  const sentences = (s) => String(s || '').split(/(?<=[.!?;])\s+/).map((x) => x.trim()).filter(Boolean);
+  const choice = (a, b) => (a && a !== 'auto' ? a : b && b !== 'auto' ? b : null);
+
+  /** From `prefs`, the option used longest ago (never used counts as longest), skipping the previous beat's. Ties go to the earlier preference. */
+  function leastRecent(prefs, lastUsed, previous) {
+    let best = null, bestAge = Infinity;
+    prefs.forEach((v) => {
+      if (v === previous) return;
+      const age = lastUsed[v] === undefined ? -1 : lastUsed[v];
+      if (age < bestAge) { best = v; bestAge = age; }
+    });
+    return best || prefs[0];
+  }
+
+  /** The director: per event, an explicit choice wins (event, then global); otherwise decide from the text and rotate so nothing repeats. */
+  function resolve(data) {
+    const g = data.pacing || {};
+    const out = [], lastF = {}, lastE = {};
+    data.items.forEach((it, i) => {
+      const prev = out[i - 1];
+      const w = words(it.text);
+      const auto = w <= 3 ? 'impact' : w > 22 || sentences(it.text).length > 2 ? 'detail' : 'standard';
+      const density = choice(it.density, g.density) || auto;
+      const framing = choice(it.framing, g.framing) || leastRecent(FRAMING_PREF[density], lastF, prev && prev.framing);
+      const entrance = choice(it.entrance, g.entrance) || leastRecent(ENTRANCE_PREF[density], lastE, prev && prev.entrance);
+      lastF[framing] = i; lastE[entrance] = i;
+      out.push({ framing, density, entrance });
+    });
+    return out;
+  }
+
+  function plan(data) {
+    let cur = 0.25;
+    return resolve(data).map((x) => {
+      const ent = ENTER[x.entrance], ex = EXIT[x.entrance], hold = HOLD[x.density];
+      const b = Object.assign({}, x, { s: cur, ent, ex, hold, L: ent + hold + ex });
+      cur += b.L;
+      return b;
+    });
+  }
+  const totalSeconds = (data) => { const p = plan(data); const last = p[p.length - 1]; return last ? last.s + last.L + 0.5 : 1; };
+
+  // ── DOM for one beat ─────────────────────────────────────────────────────
+  function copyHTML(U, it, dens, k, mid) {
+    const T = TYPE[dens], esc = U.esc;
+    const sz = (v, min) => Math.round(Math.max(min || 0, v * k));
+    const bullets = dens === 'detail' ? sentences(it.text).slice(0, 4) : [];
+    const body = dens === 'detail'
+      ? (bullets.length ? `<ul class="pc-bul st" style="font-size:${sz(T.text, 26)}px">${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : '')
+      : dens === 'standard' && it.text ? `<div class="pc-text st" style="font-size:${sz(T.text, 26)}px">${esc(it.text)}</div>` : '';
+    return `<div class="pc-copy${mid ? ' mid' : ''}">
+      <div class="pc-rule st"></div>
+      <div class="pc-date st" style="font-size:${sz(T.date)}px">${esc(it.date)}</div>
+      <div class="pc-title st" style="font-size:${sz(T.title, 36)}px;margin-top:${dens === 'impact' ? 20 : 14}px">${esc(it.title)}</div>
+      ${body}</div>`;
+  }
+
+  function layerHTML(U, it, i, b) {
+    const img = U.image(it, i), d = b.density;
+    switch (b.framing) {
+      case 'full-bleed': {
+        const w = d === 'impact' ? 1500 : d === 'standard' ? 1000 : 900;
+        return `<div class="pc-img" style="inset:0"><img class="kb" alt="" src="${img}"></div><div class="pc-shade"></div>
+          <div class="pc-pos" style="left:120px;bottom:${d === 'impact' ? 170 : 150}px;width:${w}px">${copyHTML(U, it, d, 1, false)}</div>`;
+      }
+      case 'split': {
+        const imgLeft = i % 2 === 0;
+        const imgX = imgLeft ? 80 : 1000, txtX = imgLeft ? 1000 : 120;
+        return `<div class="pc-img frame" style="left:${imgX}px;top:190px;width:840px;height:730px"><img class="kb" alt="" src="${img}"></div>
+          <div class="pc-pos center" style="left:${txtX}px;top:190px;width:800px;height:730px">${copyHTML(U, it, d, 0.82, false)}</div>`;
+      }
+      case 'pip': {
+        const [pw, ph] = d === 'impact' ? [460, 280] : d === 'standard' ? [640, 390] : [720, 440];
+        const tw = 1920 - 120 - 120 - pw - 70;
+        return `<div class="pc-pos center" style="left:120px;top:190px;width:${tw}px;height:730px">${copyHTML(U, it, d, 0.9, false)}</div>
+          <div class="pc-pip" style="width:${pw}px;height:${ph}px"><img class="kb" alt="" src="${img}"></div>`;
+      }
+      default: { // floating card over a blurred copy of the picture
+        const w = d === 'impact' ? 1240 : 1300;
+        const inside = d === 'impact'
+          ? `<div class="pc-body" style="padding:72px 90px">${copyHTML(U, it, d, 0.85, true)}</div>`
+          : `<div class="pc-cardimg"><img class="kb" alt="" src="${img}"></div><div class="pc-body">${copyHTML(U, it, d, 0.62, false)}</div>`;
+        return `<div class="pc-img" style="inset:-40px;filter:blur(22px) saturate(1.1)"><img alt="" src="${img}"></div><div class="pc-veil"></div>
+          <div class="pc-card" style="width:${w}px">${inside}</div>`;
+      }
+    }
+  }
+
+  TimelineMotion.mount({
+    id: 'pacing',
+    name: 'Pacing',
+    axes: AXES,
+    resolve,
+    duration: (n, data) => totalSeconds(data),
+
+    build(stage, data, U) {
+      const beats = plan(data);
+      const total = totalSeconds(data);
+      const X0 = 120, LEN = 1680;
+
+      const layers = beats.map((b, i) => {
+        const el = U.el('div', 'pc-layer', layerHTML(U, data.items[i], i, b));
+        el.style.display = 'none';
+        stage.append(el);
+        return { b, el, st: [...el.querySelectorAll('.st')], kb: [...el.querySelectorAll('.kb')], dir: i % 2 === 0 ? 1 : -1 };
+      });
+
+      // Persistent chrome: heading, counter, progress bar with one tick per event
+      const head = U.el('div', 'pc-head', `<div class="pc-kicker">${U.esc(data.kicker)}</div><div class="pc-heading">${U.esc(data.heading)}</div>`);
+      const count = U.el('div', 'pc-count');
+      const ticksHTML = beats.map((b, i) => `<div class="pc-tick" style="left:${(b.s / total) * LEN}px"></div><div class="pc-tlabel" style="left:${(b.s / total) * LEN}px">${U.esc(data.items[i].date)}</div>`).join('');
+      const bar = U.el('div', 'pc-bar', `<div class="pc-bar-line"></div><div class="pc-bar-fill"></div>${ticksHTML}`);
+      stage.append(head, count, bar);
+      const fill = bar.querySelector('.pc-bar-fill');
+      const ticks = [...bar.querySelectorAll('.pc-tick')], labels = [...bar.querySelectorAll('.pc-tlabel')];
+
+      return function update(t) {
+        // chrome
+        let cur = 0;
+        beats.forEach((b, i) => { if (t >= b.s) cur = i; });
+        count.innerHTML = `<b>${String(cur + 1).padStart(2, '0')}</b> / ${String(beats.length).padStart(2, '0')}`;
+        fill.style.width = U.clamp(t / total) * LEN + 'px';
+        ticks.forEach((tk, i) => { const on = t >= beats[i].s; tk.style.borderColor = on ? 'var(--primary)' : 'color-mix(in srgb, var(--text) 55%, transparent)'; tk.style.background = i === cur ? 'var(--primary)' : 'var(--bg)'; });
+        labels.forEach((lb, i) => { lb.style.color = i === cur ? 'var(--text)' : 'var(--text-muted)'; });
+
+        // beats
+        layers.forEach((L, i) => {
+          const b = L.b, a = b.s, z = b.s + b.L;
+          if (t < a || t >= z) { L.el.style.display = 'none'; return; }
+          L.el.style.display = 'block';
+          const e = b.ent ? U.p(t, a, b.ent) : 1;            // 0→1 entering
+          const x = b.ex ? U.p(t, z - b.ex, b.ex) : 0;        // 0→1 leaving
+          let op = 1, tf = '', cp = 'none';
+          if (b.entrance === 'slide') {
+            const ee = U.outCubic(e), xx = U.inOutCubic(x);
+            tf = `translateX(${(1 - ee) * L.dir * 170 - xx * L.dir * 90}px)`; op = ee * (1 - xx);
+          } else if (b.entrance === 'reveal') {
+            const ee = U.inOutCubic(e), xx = U.inOutCubic(x);
+            cp = ee < 1 ? `inset(0 ${(1 - ee) * 100}% 0 0)` : xx > 0 ? `inset(0 0 0 ${xx * 100}%)` : 'none';
+          } else if (b.entrance === 'pop') {
+            const ee = U.outBack(e), xx = U.inOutCubic(x);
+            tf = `scale(${(0.84 + 0.16 * ee) * (1 - 0.04 * xx)})`; op = U.clamp(e * 3) * (1 - xx);
+          } // cut: fully on, fully off
+          L.el.style.opacity = op;
+          L.el.style.transform = tf;
+          L.el.style.clipPath = cp;
+
+          // text lines settle one after another (skipped for a cut: it is instant by definition)
+          L.st.forEach((el, k) => {
+            const sp = b.entrance === 'cut' ? 1 : U.outCubic(U.p(t, a + b.ent * 0.3 + k * 0.1, 0.45));
+            el.style.opacity = sp;
+            el.style.transform = b.entrance === 'cut' ? 'none' : `translateY(${(1 - sp) * 18}px)`;
+          });
+          // pictures drift slowly so a held beat is never perfectly still
+          const kb = 1 + 0.07 * U.p(t, a, b.L);
+          L.kb.forEach((im) => { im.style.transform = `scale(${kb})`; });
+        });
+      };
+    },
+  });
+})();
+</script>
+</body>
+</html>

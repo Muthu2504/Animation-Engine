@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cards Deck Fade-through</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="cards-core.css">
+<style>
+  /* Variant 3 — Deck Fade-through
+     Staging: text column → one card at a time → recall overview.
+     Cards share one slot on the right. Each new card swings in from the lower right and lands
+     on top; the previous card is pushed back into a receding deck (smaller, higher, darker)
+     and fades away after two layers. At the end the deck fans out into a row so every card
+     is visible again, while the text column hands over to a short recap title. */
+  .dk-text { position: absolute; left: 120px; top: 0; bottom: 0; width: 720px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  .dk-kicker { font-size: 24px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  .dk-heading { font-size: 76px; font-weight: 800; letter-spacing: -.025em; line-height: 1.06; }
+  .dk-body { font-size: 30px; line-height: 1.5; color: var(--text-muted); }
+  .dk-count { display: flex; align-items: center; gap: 20px; margin-top: 12px; }
+  .dk-num { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 140px; }
+  .dk-num small { font-size: 24px; color: var(--text-muted); font-weight: 600; }
+  .dk-dots { display: flex; gap: 10px; }
+  .dk-dot { width: 36px; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+  .dk-dot i { display: block; height: 100%; background: var(--primary); transform-origin: 0 50%; }
+
+  .dk-recap { position: absolute; left: 120px; right: 120px; top: 96px; text-align: center; font-size: 60px; font-weight: 800; letter-spacing: -.02em; }
+
+  .dk-card { position: absolute; display: flex; flex-direction: column; background: var(--surface); border: 2px solid var(--border); border-radius: 24px; box-shadow: var(--shadow-raised); overflow: hidden; transform-origin: 50% 50%; }
+  .dk-img { position: relative; overflow: hidden; flex: none; }
+  .dk-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .dk-content { padding: 32px 36px; display: flex; flex-direction: column; gap: 12px; }
+  .dk-tag { align-self: flex-start; font-size: 20px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--primary); }
+  .dk-title { font-size: 44px; font-weight: 700; line-height: 1.12; }
+  .dk-desc { font-size: 26px; color: var(--text-muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .dk-shade { position: absolute; inset: 0; background: var(--bg); pointer-events: none; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="cards-core.js"></script>
+<script>
+CardsMotion.mount({
+  id: 'deck',
+  name: 'Deck Fade-through',
+
+  // text (1.4s) → one card every 2.0s → hold (2.0s) → fan out (1.2s + stagger) → end hold (1.6s)
+  duration: (n) => 1.4 + (n - 1) * 2.0 + 2.0 + 1.2 + 0.08 * (n - 1) + 1.6,
+
+  build(stage, data, U) {
+    const { el, esc } = U;
+    const items = data.items, n = items.length;
+
+    // Deck slot (right side)
+    const CW = 620, CH = 780, DX = 1360, DY = 560;
+    const IMG_H = 420;
+
+    // Fan-out row (overview)
+    const GAP = 24, ROW_W = 1680;
+    const wf = Math.min(400, (ROW_W - GAP * (n - 1)) / n);
+    const sf = wf / CW;
+    const rowW = n * wf + (n - 1) * GAP;
+    const fx = (i) => 120 + (ROW_W - rowW) / 2 + i * (wf + GAP) + wf / 2;
+    const FY = 600;
+
+    // Timing
+    const T0 = 1.4, STEP = 2.0, ENTER = 0.9;
+    const at = (i) => T0 + i * STEP;
+    const FIN = at(n - 1) + STEP;
+
+    // Text column
+    const col = el('div', 'dk-text');
+    const kicker = el('div', 'dk-kicker'); const kW = U.words(kicker, data.kicker);
+    const heading = el('div', 'dk-heading'); const hW = U.words(heading, data.heading);
+    const body = el('div', 'dk-body', esc(data.body));
+    const count = el('div', 'dk-count', `<div class="dk-num"></div><div class="dk-dots">${items.map(() => '<div class="dk-dot"><i></i></div>').join('')}</div>`);
+    col.append(kicker, heading, body, count);
+    const num = count.querySelector('.dk-num');
+    const dots = [...count.querySelectorAll('.dk-dot i')];
+    const recap = el('div', 'dk-recap'); const rW = U.words(recap, data.heading);
+    stage.append(col, recap);
+
+    const cards = items.map((it, i) => {
+      const card = el('div', 'dk-card', `
+        <div class="dk-img"><img alt="" src="${U.image(it, i)}"></div>
+        <div class="dk-content">
+          ${it.tag ? `<div class="dk-tag">${esc(it.tag)}</div>` : ''}
+          <div class="dk-title">${esc(it.title)}</div>
+          ${it.text ? `<div class="dk-desc">${esc(it.text)}</div>` : ''}
+        </div>
+        <div class="dk-shade"></div>`);
+      card.style.left = (DX - CW / 2) + 'px';
+      card.style.top = (DY - CH / 2) + 'px';
+      card.style.width = CW + 'px';
+      card.style.height = CH + 'px';
+      card.style.zIndex = i + 1;
+      const img = card.querySelector('.dk-img'); img.style.height = IMG_H + 'px';
+      stage.append(card);
+      return {
+        card, img, pic: img.querySelector('img'), shade: card.querySelector('.dk-shade'),
+        parts: [card.querySelector('.dk-tag'), card.querySelector('.dk-title'), card.querySelector('.dk-desc')],
+      };
+    });
+
+    return function update(t) {
+      // Text column
+      U.riseWords(kW, t, 0.05, 0.05);
+      U.riseWords(hW, t, 0.2, 0.06, 0.6);
+      const b = U.outCubic(U.p(t, 0.7, 0.7));
+      body.style.opacity = b;
+      body.style.transform = `translateY(${(1 - b) * 24}px)`;
+      const cIn = U.outCubic(U.p(t, 1.0, 0.6));
+      count.style.opacity = cIn;
+      count.style.transform = `translateY(${(1 - cIn) * 20}px)`;
+
+      const entered = cards.map((_, i) => U.outCubic(U.p(t, at(i), ENTER)));
+      const shown = entered.filter((e) => e > 0.5).length;
+      num.innerHTML = `${String(Math.max(1, shown)).padStart(2, '0')} <small>/ ${String(n).padStart(2, '0')}</small>`;
+      dots.forEach((d, i) => { d.style.transform = `scaleX(${entered[i]})`; });
+
+      // Finale: text column leaves, recap title arrives
+      const out = U.inOutCubic(U.p(t, FIN - 0.1, 0.8));
+      col.style.opacity = 1 - out;
+      col.style.transform = `translateX(${-80 * out}px)`;
+      U.riseWords(rW, t, FIN + 0.5, 0.05, 0.6);
+
+      cards.forEach((c, i) => {
+        const e = entered[i];
+        // Depth = how many later cards have landed on top (continuous, so the push-back is smooth)
+        let d = 0;
+        for (let j = i + 1; j < n; j++) d += entered[j];
+
+        // Deck pose: enter from lower right with a swing, recede up + smaller + darker
+        const deckX = DX + (1 - e) * 280 + d * 18;
+        const deckY = DY + (1 - e) * 140 - d * 46;
+        const deckS = (1 - 0.07 * d) * (0.94 + 0.06 * e);
+        const deckR = (1 - e) * 9 - d * 1.5;
+        const deckO = U.p(t, at(i), 0.3) * U.clamp(1 - U.p(d, 1.6, 1.2));
+        const shade = Math.min(0.65, d * 0.3);
+
+        // Fan pose (overview row), staggered left → right
+        const f = U.inOutCubic(U.p(t, FIN + i * 0.08, 1.2));
+        const x = U.lerp(deckX, fx(i), f);
+        const y = U.lerp(deckY, FY, f);
+        const s = U.lerp(deckS, sf, f);
+        const r = U.lerp(deckR, 0, f);
+        c.card.style.transform = `translate(${x - DX}px, ${y - DY}px) rotate(${r}deg) scale(${s})`;
+        c.card.style.opacity = U.lerp(deckO, 1, f);
+        c.shade.style.opacity = U.lerp(shade, 0, f);
+
+        // Inner reveal once the card is on top
+        const im = U.inOutCubic(U.p(t, at(i) + 0.15, 0.8));
+        c.img.style.clipPath = `inset(0 0 ${(1 - im) * 100}% 0 round 0)`;
+        c.pic.style.transform = `scale(${1.22 - 0.16 * U.outCubic(U.p(t, at(i), 2.4))})`;
+        c.parts.forEach((node, k) => {
+          if (!node) return;
+          const x2 = U.outCubic(U.p(t, at(i) + 0.45 + k * 0.12, 0.55));
+          node.style.opacity = x2;
+          node.style.transform = `translateY(${(1 - x2) * 22}px)`;
+        });
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cards Split Slide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="cards-core.css">
+<style>
+  /* Variant 2 — Split · Slide (horizontal reveal)
+     Layout: left-aligned header (heading left, subheading right), cards in a grid below. Each card
+     is wide: image on the left, text on the right.
+     Reveal: cards slide in from the left one after another while a wipe opens them left → right;
+     the image glides the opposite way for a little parallax. Inside the card: tag slides in from
+     the left, title letters glide in from the right, subtext words fade in from a blur. */
+  .ss-head { position: absolute; left: 120px; right: 120px; top: 96px; display: grid; grid-template-columns: 1fr 620px; align-items: end; column-gap: 80px; }
+  .ss-kicker { font-size: 24px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); margin-bottom: 14px; }
+  .ss-heading { font-size: 68px; font-weight: 800; letter-spacing: -.025em; line-height: 1.08; }
+  .ss-body { font-size: 28px; line-height: 1.5; color: var(--text-muted); padding-bottom: 6px; }
+  .ss-rule { position: absolute; left: 120px; width: 1680px; height: 2px; background: var(--border); transform-origin: 0 50%; }
+
+  .ss-card { position: absolute; display: flex; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+  .ss-img { position: relative; overflow: hidden; flex: none; }
+  .ss-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ss-content { flex: 1; min-width: 0; padding: 24px 28px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .ss-tag { align-self: flex-start; font-size: 16px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--primary); }
+  .ss-title { font-weight: 700; line-height: 1.15; }
+  .ss-desc { color: var(--text-muted); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="cards-core.js"></script>
+<script>
+CardsMotion.mount({
+  id: 'list',
+  name: 'Split · Slide',
+
+  // header (1.3s) → cards slide 0.3s apart (1.1s each) → hold 2.0s
+  duration: (n) => 1.3 + (n - 1) * 0.3 + 1.1 + 2.0,
+
+  build(stage, data, U) {
+    const { el, esc } = U;
+    const items = data.items, n = items.length;
+
+    // Grid: 1 → 1 col, 2–4 → 2 cols, 5–6 → 3 cols; last row centred if short
+    const cols = n === 1 ? 1 : n <= 4 ? 2 : 3;
+    const rows = Math.ceil(n / cols);
+    const AREA_X = 120, AREA_W = 1680, AREA_TOP = 400, AREA_H = 590, GAP = 32;
+    const cw = Math.min(1100, (AREA_W - GAP * (cols - 1)) / cols);
+    const ch = Math.min(300, (AREA_H - GAP * (rows - 1)) / rows);
+    const gridH = rows * ch + (rows - 1) * GAP;
+    const pos = (i) => {
+      const r = Math.floor(i / cols), c = i % cols;
+      const inRow = Math.min(cols, n - r * cols);
+      const rowW = inRow * cw + (inRow - 1) * GAP;
+      return { x: AREA_X + (AREA_W - rowW) / 2 + c * (cw + GAP), y: AREA_TOP + (AREA_H - gridH) / 2 + r * (ch + GAP) };
+    };
+    const imgW = Math.round(Math.min(cw * 0.42, ch * 1.3));
+    const titleSize = ch >= 240 ? 34 : 28;
+    const descSize = ch >= 240 ? 22 : 20;
+    const descLines = ch >= 240 ? 3 : 2;
+
+    const head = el('div', 'ss-head');
+    const hl = el('div');
+    const kicker = el('div', 'ss-kicker'); const kW = U.words(kicker, data.kicker);
+    const heading = el('div', 'ss-heading'); const hW = U.words(heading, data.heading);
+    hl.append(kicker, heading);
+    const body = el('div', 'ss-body', esc(data.body));
+    head.append(hl, body);
+    const rule = el('div', 'ss-rule'); rule.style.top = '360px';
+    stage.append(head, rule);
+
+    const T0 = 1.3, STAG = 0.3;
+    const cards = items.map((it, i) => {
+      const card = el('div', 'ss-card', `
+        <div class="ss-img"><img alt="" src="${U.image(it, i)}"></div>
+        <div class="ss-content">
+          ${it.tag ? `<div class="ss-tag">${esc(it.tag)}</div>` : ''}
+          <div class="ss-title">${esc(it.title)}</div>
+          ${it.text ? `<div class="ss-desc">${esc(it.text)}</div>` : ''}
+        </div>`);
+      const p = pos(i);
+      Object.assign(card.style, { left: p.x + 'px', top: p.y + 'px', width: cw + 'px', height: ch + 'px' });
+      const img = card.querySelector('.ss-img'); img.style.width = imgW + 'px';
+      const title = card.querySelector('.ss-title'); title.style.fontSize = titleSize + 'px';
+      const desc = card.querySelector('.ss-desc');
+      if (desc) { desc.style.fontSize = descSize + 'px'; desc.style.webkitLineClamp = descLines; }
+      const tC = U.chars(title, it.title);
+      const dW = desc ? U.words(desc, it.text) : [];
+      stage.append(card);
+      return { card, pic: img.querySelector('img'), tag: card.querySelector('.ss-tag'), tC, dW, s0: T0 + i * STAG };
+    });
+
+    return function update(t) {
+      U.riseWords(kW, t, 0.05, 0.05);
+      U.riseWords(hW, t, 0.2, 0.06, 0.6);
+      const b = U.outCubic(U.p(t, 0.6, 0.7));
+      body.style.opacity = b;
+      body.style.transform = `translateX(${(1 - b) * 40}px)`;
+      rule.style.transform = `scaleX(${U.inOutCubic(U.p(t, 0.5, 0.9))})`;
+
+      cards.forEach((c) => {
+        // Slide in from the left with a left → right wipe
+        const e = U.outExpo(U.p(t, c.s0, 1.0));
+        const w = U.inOutCubic(U.p(t, c.s0, 0.75));
+        c.card.style.opacity = U.p(t, c.s0, 0.2);
+        c.card.style.transform = `translateX(${(1 - e) * -140}px)`;
+        c.card.style.clipPath = `inset(0 ${(1 - w) * 100}% 0 0 round 16px)`;
+        c.pic.style.transform = `translateX(${(1 - e) * 60}px) scale(${1.2 - 0.15 * U.outCubic(U.p(t, c.s0, 1.6))})`;
+
+        // Tag slides in from the left
+        if (c.tag) {
+          const g = U.outCubic(U.p(t, c.s0 + 0.35, 0.5));
+          c.tag.style.opacity = g;
+          c.tag.style.transform = `translateX(${(1 - g) * -30}px)`;
+        }
+        // Title: letters glide in from the right, one by one
+        c.tC.forEach((ch, k) => {
+          const x = U.outCubic(U.p(t, c.s0 + 0.45 + k * 0.018, 0.45));
+          ch.style.opacity = x;
+          ch.style.transform = `translateX(${(1 - x) * 40}px)`;
+        });
+        // Subtext: words fade in from a blur, in reading order
+        c.dW.forEach((w, k) => {
+          const x = U.p(t, c.s0 + 0.75 + k * 0.035, 0.35);
+          w.style.opacity = x;
+          w.style.filter = x < 1 ? `blur(${(1 - x) * 6}px)` : 'none';
+        });
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

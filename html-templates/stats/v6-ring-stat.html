@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats · Ring Stat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="stats-core.css">
+<style>
+  /* Variant 6 — Ring Stat. NEW: no Remotion component yet (a stat inside a progress ring, in the spirit of DonutRing / Gauge).
+     The ring fills as the number counts, so the picture and the digits arrive together. Percent stats fill against 100; others fill against
+     the biggest value. Up to 3 rings. */
+  .rg { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 24px; width: 420px; font-family: var(--font-heading); }
+  .rg-ring { position: relative; width: 380px; height: 380px; }
+  .rg-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; }
+  .rg-mid { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 96px; color: var(--text); }
+  .rg-label { color: var(--text); font-family: var(--font); font-size: 40px; font-weight: 600; line-height: 1.2; text-align: center; }
+  .rg-delta { min-height: 52px; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="stats-core.js"></script>
+<script>
+StatsMotion.mount({
+  id: 'ring',
+  name: 'Ring Stat',
+  maxItems: 3,
+  note: 'Up to 3 rings (new layout, no component yet).',
+
+  duration: (n, P) => 14 + Math.max(0, n - 1) * Math.round(12 * P.stagger) + 6 + 42 + 20 + Math.round(70 * P.hold),
+
+  build(stage, data, U, o) {
+    const items = data.items, n = items.length;
+    const T0 = 14, STAG = Math.max(1, Math.round(12 * o.P.stagger));
+    const R = 160, SW = 28, C = 2 * Math.PI * R, GAP = 120, W = 420;
+    const x0 = (1920 - (n * W + (n - 1) * GAP)) / 2;
+    const vals = items.map((it) => U.parse(it.value).v);
+    const allPct = items.every((it) => String(it.suffix || '').trim() === '%');
+    const scale = allPct ? 100 : Math.max(...vals, 1e-9);
+    const head = U.head(stage, data);
+
+    const rings = items.map((it, i) => {
+      const cn = U.counter(it);
+      const col = it.highlight ? 'var(--primary)' : U.accent(i + 1);
+      const g = U.el('div', 'rg'); g.style.cssText = `left:${x0 + i * (W + GAP)}px;top:300px`;
+      g.innerHTML = `<div class="rg-ring"><svg viewBox="0 0 380 380" width="380" height="380">
+          <circle cx="190" cy="190" r="${R}" fill="none" stroke="var(--raised)" stroke-width="${SW}"/>
+          <circle class="arc" cx="190" cy="190" r="${R}" fill="none" stroke="${col}" stroke-width="${SW}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+          <div class="rg-mid"></div></div><div class="rg-label">${U.esc(it.label)}</div><div class="rg-delta"></div>`;
+      g.querySelector('.rg-mid').append(cn.el);
+      const d = U.deltaOf(it) ? U.delta(U.deltaOf(it), 'md') : null;
+      if (d) g.querySelector('.rg-delta').append(d.el);
+      stage.append(g);
+      return { g, cn, d, arc: g.querySelector('.arc'), frac: U.clamp(vals[i] / scale) };
+    });
+
+    return function update(f) {
+      head(f);
+      rings.forEach((r, i) => {
+        const s = T0 + U.rank(i, n, o.order) * STAG;
+        U.put(r.g, o.motion, U.prog(f, s, U.springOf(o.motion)), 0, 160);
+        const c = U.count(f, s + 6);
+        r.cn.set(c);
+        r.arc.style.strokeDashoffset = C * (1 - r.frac * c);
+        if (r.d) r.d.update(f, s + 6 + 42 - 8, 0);
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

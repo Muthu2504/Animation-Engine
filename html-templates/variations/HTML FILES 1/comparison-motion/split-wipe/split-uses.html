@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparison · Split Wipe use cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../process-steps-motion/themes.css">
+<link rel="stylesheet" href="../../process-steps-motion/steps-core.css">
+<style>
+  body { overflow: auto; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 48px 24px 64px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  h1 { margin: 8px 0 8px; font-size: 40px; letter-spacing: -.02em; }
+  .lead { margin: 0 0 24px; color: var(--text-muted); max-width: 760px; line-height: 1.6; }
+  .themes-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 28px; }
+  .themes-bar button { display: inline-flex; align-items: center; gap: 9px; padding: 7px 16px 7px 8px; border-radius: 999px; font-size: 14px; cursor: pointer;
+    color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); }
+  .themes-bar button i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); display: inline-block; }
+  .themes-bar button.on { color: var(--text); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: border-color .2s, transform .2s; }
+  .card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--bg); }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .meta { padding: 18px 20px 22px; display: grid; gap: 8px; }
+  .meta h2 { margin: 0; font-size: 20px; }
+  .meta p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+  .src { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); } .src.new { color: var(--secondary); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .tags span { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Template · comparison · <a href="../index.html">all variants</a></div>
+    <h1>Split Wipe: 12 use cases, one variant</h1>
+    <p class="lead">The same Split Wipe, set up for 12 ways a viewer needs a comparison resolved. Every case keeps the same narration: one point from the left, then its answer on the right, each side in its own soft colour. What changes is what the viewer takes away: the whole picture, the key points, the best of each side, right and wrong, a weighted scorecard, or a verdict. Each card says what the viewer feels and expects. Every page is editable and saves its own copy. Brief: <a href="SPLIT-WIPE-USE-CASES.md">SPLIT-WIPE-USE-CASES.md</a>.</p>
+    <nav class="themes-bar" id="themes" aria-label="Theme"></nav>
+    <div class="grid">
+      <a class="card" href="sw-01-two-good-options.html">
+        <div class="frame"><iframe data-src="sw-01-two-good-options.html" title="Two good options, fairly preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Personal finance</div>
+          <h2>01 · Two good options, fairly</h2>
+          <p class="use"><b>Viewer feels</b> Wants fairness. The viewer is undecided and distrusts a video that has already picked a side.</p>
+          <p class="use"><b>Expects</b> Equal colours, one point at a time from each side, nothing marked better, and the whole picture again at the end.</p>
+          <div class="tags"><span>4 points</span><span>Ends: recap</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-02-what-matters-most.html">
+        <div class="frame"><iframe data-src="sw-02-what-matters-most.html" title="What matters most preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Insurance</div>
+          <h2>02 · What matters most</h2>
+          <p class="use"><b>Viewer feels</b> Overloaded. After five points the viewer cannot hold them all and wants to know which ones to remember.</p>
+          <p class="use"><b>Expects</b> The important rows marked as they pass, and at the end only those rows stay bright while the rest step back.</p>
+          <div class="tags"><span>5 points</span><span>Ends: recap</span><span>key points</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-03-best-of-each.html">
+        <div class="frame"><iframe data-src="sw-03-best-of-each.html" title="The best of each side preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Education</div>
+          <h2>03 · The best of each side</h2>
+          <p class="use"><b>Viewer feels</b> Looking for the trade-off. The viewer accepts both have strengths and wants each side’s single biggest one.</p>
+          <p class="use"><b>Expects</b> At the end, one card on each side is crowned “Best of …”, and everything else steps back.</p>
+          <div class="tags"><span>4 points</span><span>Ends: best of each</span><span>best of each</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-04-myth-vs-fact.html">
+        <div class="frame"><iframe data-src="sw-04-myth-vs-fact.html" title="Myth vs fact preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Health</div>
+          <h2>04 · Myth vs fact</h2>
+          <p class="use"><b>Viewer feels</b> Wants certainty. The viewer has heard the myth and needs to know, without doubt, which statement is true.</p>
+          <p class="use"><b>Expects</b> The myth first, the fact second, then a clear ✓ on the fact and ✕ on the myth for every row.</p>
+          <div class="tags"><span>4 points</span><span>Ends: recap</span><span>✓ / ✕</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-05-point-by-point.html">
+        <div class="frame"><iframe data-src="sw-05-point-by-point.html" title="Who wins each point preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Automobiles</div>
+          <h2>05 · Who wins each point</h2>
+          <p class="use"><b>Viewer feels</b> Keeping score. Viewers mentally tally who wins each round, like a match.</p>
+          <p class="use"><b>Expects</b> A ✓ to the winner of every point (it can change sides), and at the end the tally of points won.</p>
+          <div class="tags"><span>5 points</span><span>Ends: scorecard</span><span>✓ / ✕</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-06-weighted-scorecard.html">
+        <div class="frame"><iframe data-src="sw-06-weighted-scorecard.html" title="Weighted scorecard preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Business tools</div>
+          <h2>06 · Weighted scorecard</h2>
+          <p class="use"><b>Viewer feels</b> Wants a fair, defensible decision. Viewers trust a result more when they can see how much each point counted.</p>
+          <p class="use"><b>Expects</b> A score for each point, bigger weight on the points that matter, and a final weighted score that names who comes out ahead.</p>
+          <div class="tags"><span>4 points</span><span>Ends: scorecard</span><span>scores</span><span>weights</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-07-the-verdict.html">
+        <div class="frame"><iframe data-src="sw-07-the-verdict.html" title="The verdict preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Tax</div>
+          <h2>07 · The verdict</h2>
+          <p class="use"><b>Viewer feels</b> Wants to be told what to do. After the comparison the viewer expects one clear recommendation they can act on.</p>
+          <p class="use"><b>Expects</b> The points with scores, then a verdict card naming the side and a one-line reason or condition.</p>
+          <div class="tags"><span>4 points</span><span>Ends: verdict</span><span>scores</span><span>weights</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-08-everyday-choice.html">
+        <div class="frame"><iframe data-src="sw-08-everyday-choice.html" title="An everyday choice preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Health · lifestyle</div>
+          <h2>08 · An everyday choice</h2>
+          <p class="use"><b>Viewer feels</b> Self-reflection. The viewer recognises their own habit on one side and wants a gentle nudge, not a lecture.</p>
+          <p class="use"><b>Expects</b> Calm points, the key ones marked, and a soft verdict that sounds like advice.</p>
+          <div class="tags"><span>4 points</span><span>Ends: verdict</span><span>key points</span><span>✓ / ✕</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-09-free-vs-pro.html">
+        <div class="frame"><iframe data-src="sw-09-free-vs-pro.html" title="Free vs paid plan preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Software · SaaS</div>
+          <h2>09 · Free vs paid plan</h2>
+          <p class="use"><b>Viewer feels</b> Value-seeking. The viewer wants to know whether paying is worth it for them specifically.</p>
+          <p class="use"><b>Expects</b> Feature-by-feature points, the deciding feature marked key, and a scorecard that shows the gap is worth the price.</p>
+          <div class="tags"><span>4 points</span><span>Ends: scorecard</span><span>scores</span><span>weights</span><span>key points</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-10-online-vs-classroom.html">
+        <div class="frame"><iframe data-src="sw-10-online-vs-classroom.html" title="It depends on you preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Careers</div>
+          <h2>10 · It depends on you</h2>
+          <p class="use"><b>Viewer feels</b> Wants to see themselves in the answer. There is no universal winner, so the viewer needs “who is each side for”.</p>
+          <p class="use"><b>Expects</b> Each side’s best point crowned, so the viewer can match the strength to their own situation.</p>
+          <div class="tags"><span>4 points</span><span>Ends: best of each</span><span>best of each</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-11-material-choice.html">
+        <div class="frame"><iframe data-src="sw-11-material-choice.html" title="Specification decision preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Construction</div>
+          <h2>11 · Specification decision</h2>
+          <p class="use"><b>Viewer feels</b> Professional caution. Builders and owners want measurable criteria and a reasoned pick they can defend to others.</p>
+          <p class="use"><b>Expects</b> Technical points with scores, weight on strength and cost, and a verdict that states where each one fits.</p>
+          <div class="tags"><span>4 points</span><span>Ends: verdict</span><span>scores</span><span>weights</span></div>
+        </div>
+      </a>
+      <a class="card" href="sw-12-safe-vs-growth.html">
+        <div class="frame"><iframe data-src="sw-12-safe-vs-growth.html" title="Safety vs growth preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Investing</div>
+          <h2>12 · Safety vs growth</h2>
+          <p class="use"><b>Viewer feels</b> Risk-aware. The viewer fears losing money and wants the risk point impossible to miss before any recommendation.</p>
+          <p class="use"><b>Expects</b> The risk row marked key, a ✓ to whichever side wins each point, and a verdict tied to time horizon.</p>
+          <div class="tags"><span>4 points</span><span>Ends: verdict</span><span>key points</span><span>✓ / ✕</span></div>
+        </div>
+      </a>
+    </div>
+  </div>
+<script src="../../process-steps-motion/themes.js"></script>
+<script>
+(function () {
+  var THEMES = window.TIMELINE_THEMES || [];
+  var KEY = 'timeline-motion-theme-v1';
+  var q = new URLSearchParams(location.search).get('theme'), saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage unavailable */ }
+  var cur = THEMES.filter(function (t) { return t.id === (q || saved || window.TIMELINE_DEFAULT_THEME); })[0] || THEMES[0];
+  var bar = document.getElementById('themes');
+  var frames = [].slice.call(document.querySelectorAll('.frame iframe'));
+  bar.innerHTML = THEMES.map(function (t) {
+    return '<button data-id="' + t.id + '"><i style="background:linear-gradient(135deg,' + t.swatch[1] + ' 50%,' + t.swatch[0] + ' 50%)"></i>' + t.label + '</button>';
+  }).join('');
+  function apply() {
+    document.documentElement.dataset.theme = cur.id;
+    frames.forEach(function (f) { f.src = f.dataset.src + '?embed&theme=' + cur.id; });
+    [].forEach.call(bar.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.id === cur.id); });
+    try { localStorage.setItem(KEY, cur.id); } catch (e) { /* storage unavailable */ }
+  }
+  bar.onclick = function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    cur = THEMES.filter(function (t) { return t.id === b.dataset.id; })[0] || cur;
+    apply();
+  };
+  apply();
+})();
+</script>
+</body>
+</html>

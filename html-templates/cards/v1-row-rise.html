@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cards Row Rise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="cards-core.css">
+<style>
+  /* Variant 1 — Row · Rise (vertical reveal)
+     Layout: centred header on top, cards side by side below (image on top, text underneath).
+     Reveal: header words rise, then each card rises up from below one after another while its
+     image opens upward. Inside the card: tag pops, title words rise from a mask,
+     subtext wipes on left → right. */
+  .rr-head { position: absolute; left: 160px; right: 160px; top: 88px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .rr-kicker { font-size: 24px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  .rr-heading { font-size: 68px; font-weight: 800; letter-spacing: -.025em; line-height: 1.08; max-width: 1400px; }
+  .rr-body { font-size: 28px; line-height: 1.5; color: var(--text-muted); max-width: 1100px; }
+
+  .rr-card { position: absolute; display: flex; flex-direction: column; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+  .rr-img { position: relative; overflow: hidden; flex: none; }
+  .rr-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .rr-content { padding: 24px 26px; display: flex; flex-direction: column; gap: 10px; }
+  .rr-tag { transform-origin: 0 50%; align-self: flex-start; font-size: 16px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--primary); }
+  .rr-title { font-weight: 700; line-height: 1.15; }
+  .rr-desc { color: var(--text-muted); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="cards-core.js"></script>
+<script>
+CardsMotion.mount({
+  id: 'row',
+  name: 'Row · Rise',
+
+  // header (1.2s) → cards rise 0.3s apart (1.2s each) → hold 2.0s
+  duration: (n) => 1.2 + (n - 1) * 0.3 + 1.2 + 2.0,
+
+  build(stage, data, U) {
+    const { el, esc } = U;
+    const items = data.items, n = items.length;
+
+    // Cards: one row under the header
+    const ROW_W = 1680, GAP = 32, TOP = 430, CH = 540;
+    const cw = Math.min(440, (ROW_W - GAP * (n - 1)) / n);
+    const rowW = n * cw + (n - 1) * GAP;
+    const left = (i) => 120 + (ROW_W - rowW) / 2 + i * (cw + GAP);
+    const titleSize = cw >= 380 ? 34 : cw >= 290 ? 30 : 26;
+    const descSize = cw >= 290 ? 22 : 20;
+
+    const head = el('div', 'rr-head');
+    const kicker = el('div', 'rr-kicker'); const kW = U.words(kicker, data.kicker);
+    const heading = el('div', 'rr-heading'); const hW = U.words(heading, data.heading);
+    const body = el('div', 'rr-body', esc(data.body));
+    head.append(kicker, heading, body);
+    stage.append(head);
+
+    const T0 = 1.2, STAG = 0.3;
+    const cards = items.map((it, i) => {
+      const card = el('div', 'rr-card', `
+        <div class="rr-img"><img alt="" src="${U.image(it, i)}"></div>
+        <div class="rr-content">
+          ${it.tag ? `<div class="rr-tag">${esc(it.tag)}</div>` : ''}
+          <div class="rr-title">${esc(it.title)}</div>
+          ${it.text ? `<div class="rr-desc">${esc(it.text)}</div>` : ''}
+        </div>`);
+      Object.assign(card.style, { left: left(i) + 'px', top: TOP + 'px', width: cw + 'px', height: CH + 'px' });
+      const img = card.querySelector('.rr-img'); img.style.height = Math.round(CH * 0.5) + 'px';
+      const title = card.querySelector('.rr-title'); title.style.fontSize = titleSize + 'px';
+      const desc = card.querySelector('.rr-desc');
+      if (desc) { desc.style.fontSize = descSize + 'px'; desc.style.webkitLineClamp = 3; }
+      const tW = U.words(title, it.title);
+      stage.append(card);
+      return { card, img, pic: img.querySelector('img'), tag: card.querySelector('.rr-tag'), tW, desc, s0: T0 + i * STAG };
+    });
+
+    return function update(t) {
+      U.riseWords(kW, t, 0.05, 0.05);
+      U.riseWords(hW, t, 0.2, 0.06, 0.6);
+      const b = U.outCubic(U.p(t, 0.6, 0.7));
+      body.style.opacity = b;
+      body.style.transform = `translateY(${(1 - b) * 20}px)`;
+
+      cards.forEach((c) => {
+        // Card rises from below
+        const e = U.outExpo(U.p(t, c.s0, 1.0));
+        c.card.style.opacity = U.p(t, c.s0, 0.25);
+        c.card.style.transform = `translateY(${(1 - e) * 160}px)`;
+
+        // Image opens bottom → top and settles
+        const im = U.inOutCubic(U.p(t, c.s0 + 0.15, 0.7));
+        c.img.style.clipPath = `inset(${(1 - im) * 100}% 0 0 0)`;
+        c.pic.style.transform = `scale(${1.2 - 0.2 * U.outCubic(U.p(t, c.s0 + 0.15, 1.6))})`;
+
+        // Tag pops in
+        if (c.tag) {
+          const g = U.p(t, c.s0 + 0.4, 0.4);
+          c.tag.style.opacity = U.p(t, c.s0 + 0.4, 0.12);
+          c.tag.style.transform = `scale(${g > 0 ? U.outBack(g) : 0})`;
+        }
+        // Title: words rise out of a mask, one after another
+        U.riseWords(c.tW, t, c.s0 + 0.5, 0.06, 0.55);
+        // Subtext: wipes on left → right, like a highlighter pass
+        if (c.desc) {
+          const d = U.inOutCubic(U.p(t, c.s0 + 0.85, 0.8));
+          c.desc.style.clipPath = `inset(0 ${(1 - d) * 100}% 0 0)`;
+        }
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

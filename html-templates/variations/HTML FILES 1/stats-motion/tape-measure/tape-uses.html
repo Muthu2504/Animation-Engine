@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats · Tape Measure use cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../themes.css">
+<link rel="stylesheet" href="../stats-core.css">
+<style>
+  body { overflow: auto; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 48px 24px 64px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  h1 { margin: 8px 0 8px; font-size: 40px; letter-spacing: -.02em; }
+  .lead { margin: 0 0 24px; color: var(--text-muted); max-width: 760px; line-height: 1.6; }
+  .themes-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 28px; }
+  .themes-bar button { display: inline-flex; align-items: center; gap: 9px; padding: 7px 16px 7px 8px; border-radius: 999px; font-size: 14px; cursor: pointer;
+    color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); }
+  .themes-bar button i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); display: inline-block; }
+  .themes-bar button.on { color: var(--text); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: border-color .2s, transform .2s; }
+  .card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--bg); }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .meta { padding: 18px 20px 22px; display: grid; gap: 8px; }
+  .meta h2 { margin: 0; font-size: 20px; }
+  .meta p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+  .src { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); } .src.new { color: var(--secondary); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .tags span { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.use b { color: var(--secondary); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-right: 6px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Template · stats · <a href="../index.html">all variants</a></div>
+    <h1>Tape Measure: 14 use cases, one variant</h1>
+    <p class="lead">The same Tape Measure, set up for 14 kinds of explainer. The value is read off a ruler and the distance the tape travels between two flags is the change. Each card is written from the viewer’s side: what they feel as the tape slides and what they expect to see measured. The motion never changes; the data, the number of flags, the direction, the units, the pace, the grouping and the highlight do. Every page is editable and saves its own copy. Brief: <a href="TAPE-MEASURE-USE-CASES.md">TAPE-MEASURE-USE-CASES.md</a>.</p>
+    <nav class="themes-bar" id="themes" aria-label="Theme"></nav>
+    <div class="grid">
+      <a class="card" href="tm-01-building-height.html">
+        <div class="frame"><iframe data-src="tm-01-building-height.html" title="How tall it has grown preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Construction</div>
+          <h2>01 · How tall it has grown</h2>
+          <p class="use"><b>Viewer feels</b> Physical certainty. A ruler is the tool a site engineer actually uses, so the height reads as measured, not claimed.</p>
+          <p class="use"><b>Expects</b> Metres on the ruler, the tape running further at every stage, and a flag left at each milestone.</p>
+          <div class="tags"><span>3 flags</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-02-price-rise.html">
+        <div class="frame"><iframe data-src="tm-02-price-rise.html" title="How far a price moved preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Finance · household</div>
+          <h2>02 · How far a price moved</h2>
+          <p class="use"><b>Viewer feels</b> Felt loss. Watching the tape slide past rupee after rupee makes a price rise physical, as if the price moved away from you.</p>
+          <p class="use"><b>Expects</b> The same item over the years, exact rupees, and the gap from the old price shown as a band.</p>
+          <div class="tags"><span>3 flags</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-03-salary-growth.html">
+        <div class="frame"><iframe data-src="tm-03-salary-growth.html" title="Climbing the salary scale preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Careers</div>
+          <h2>03 · Climbing the salary scale</h2>
+          <p class="use"><b>Viewer feels</b> Ambition. A pay scale is a ladder; each flag is a rung the viewer can picture reaching.</p>
+          <p class="use"><b>Expects</b> Real salary bands per role, each jump visible as distance, ending at the role they aspire to.</p>
+          <div class="tags"><span>4 flags</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-04-weight-journey.html">
+        <div class="frame"><iframe data-src="tm-04-weight-journey.html" title="A journey back down preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Health · fitness</div>
+          <h2>04 · A journey back down</h2>
+          <p class="use"><b>Viewer feels</b> Progress you can see. The tape moving backwards is the win, and each flag is a month the viewer stuck with it.</p>
+          <p class="use"><b>Expects</b> A decreasing reading, kg on the ruler, every month a little further left, and the drop coloured as good.</p>
+          <div class="tags"><span>4 flags</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-05-exam-scores.html">
+        <div class="frame"><iframe data-src="tm-05-exam-scores.html" title="Marks, test by test preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Education</div>
+          <h2>05 · Marks, test by test</h2>
+          <p class="use"><b>Viewer feels</b> Self-improvement. Students read the gap between flags as “how much I got better”, which they rarely see in a report card.</p>
+          <p class="use"><b>Expects</b> Marks out of 100, three or four tests, the improvement shown as distance, and the final exam highlighted.</p>
+          <div class="tags"><span>4 flags</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-06-load-time.html">
+        <div class="frame"><iframe data-src="tm-06-load-time.html" title="Shaving seconds off preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Tech performance</div>
+          <h2>06 · Shaving seconds off</h2>
+          <p class="use"><b>Viewer feels</b> Engineering precision. A fine ruler magnifies tenths of a second, so small technical wins look as big as they feel.</p>
+          <p class="use"><b>Expects</b> Seconds with decimals, the tape running down, each optimisation as a flag, and a green chip.</p>
+          <div class="tags"><span>4 flags</span><span>pace: normal</span><span>100,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-07-warming.html">
+        <div class="frame"><iframe data-src="tm-07-warming.html" title="Small numbers, big meaning preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Climate</div>
+          <h2>07 · Small numbers, big meaning</h2>
+          <p class="use"><b>Viewer feels</b> Magnified concern. Tenths of a degree look tiny as text; on a zoomed ruler the same gap becomes a long, uncomfortable slide.</p>
+          <p class="use"><b>Expects</b> Decimals on a fine scale, the tape moving further each period, and the latest reading as a warning.</p>
+          <div class="tags"><span>4 flags</span><span>pace: relaxed</span><span>100,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-08-interest-rate.html">
+        <div class="frame"><iframe data-src="tm-08-interest-rate.html" title="A rate that moves both ways preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Economy · banking</div>
+          <h2>08 · A rate that moves both ways</h2>
+          <p class="use"><b>Viewer feels</b> Following the news. Viewers want to see the direction: up, a pause, then a cut, read like a needle on a gauge.</p>
+          <p class="use"><b>Expects</b> Exact rates to two decimals, the tape going right then left, and the latest change named.</p>
+          <div class="tags"><span>3 flags</span><span>pace: normal</span><span>100,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-09-history-timeline.html">
+        <div class="frame"><iframe data-src="tm-09-history-timeline.html" title="Distance in time preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">History · civics</div>
+          <h2>09 · Distance in time</h2>
+          <p class="use"><b>Viewer feels</b> Perspective. Years laid on a ruler make gaps between events physical: “44 years” becomes a long stretch of tape.</p>
+          <p class="use"><b>Expects</b> Plain years with no commas, events as flags, and the gap between events as the span chip.</p>
+          <div class="tags"><span>3 flags</span><span>pace: relaxed</span><span>plain years</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-10-price-per-sqft.html">
+        <div class="frame"><iframe data-src="tm-10-price-per-sqft.html" title="Price per sq ft over the years preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Real estate</div>
+          <h2>10 · Price per sq ft over the years</h2>
+          <p class="use"><b>Viewer feels</b> Investment instinct. Buyers read the band as appreciation they missed or can still catch.</p>
+          <p class="use"><b>Expects</b> Rupees per sq ft, a steady rise across years, and the latest price highlighted with the gain.</p>
+          <div class="tags"><span>4 flags</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-11-personal-best.html">
+        <div class="frame"><iframe data-src="tm-11-personal-best.html" title="Hundredths of a second preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Sport</div>
+          <h2>11 · Hundredths of a second</h2>
+          <p class="use"><b>Viewer feels</b> Elite precision. Fans know records fall by hundredths; the ruler makes those hundredths look like real ground covered.</p>
+          <p class="use"><b>Expects</b> Times with two decimals, a downward run, and the record time highlighted.</p>
+          <div class="tags"><span>4 flags</span><span>pace: snappy</span><span>100,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-12-commute-time.html">
+        <div class="frame"><iframe data-src="tm-12-commute-time.html" title="Time given back preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Cities · transport</div>
+          <h2>12 · Time given back</h2>
+          <p class="use"><b>Viewer feels</b> Relief. Commuters feel each minute saved; the band between flags is time they get back every day.</p>
+          <p class="use"><b>Expects</b> Minutes, a drop after each change (new road, metro), and the saving named in the chip.</p>
+          <div class="tags"><span>3 flags</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-13-blood-sugar.html">
+        <div class="frame"><iframe data-src="tm-13-blood-sugar.html" title="Back toward normal preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Medicine</div>
+          <h2>13 · Back toward normal</h2>
+          <p class="use"><b>Viewer feels</b> Reassurance. Patients want to see the reading come down step by step, calmly, toward the normal mark.</p>
+          <p class="use"><b>Expects</b> mg/dL on the ruler, a calm downward run, no celebration, and the latest reading near the normal range.</p>
+          <div class="tags"><span>3 flags</span><span>pace: relaxed</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+      <a class="card" href="tm-14-crop-yield.html">
+        <div class="frame"><iframe data-src="tm-14-crop-yield.html" title="More from the same land preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <div class="src new">Agriculture</div>
+          <h2>14 · More from the same land</h2>
+          <p class="use"><b>Viewer feels</b> Practical proof. Farmers trust a measured gain on the same field more than a percentage claim.</p>
+          <p class="use"><b>Expects</b> Tonnes per hectare with one decimal, a flag per practice change, and the gain since the start.</p>
+          <div class="tags"><span>3 flags</span><span>pace: normal</span><span>1,00,000 grouping</span></div>
+        </div>
+      </a>
+    </div>
+  </div>
+<script src="../themes.js"></script>
+<script>
+(function () {
+  var THEMES = window.TIMELINE_THEMES || [];
+  var KEY = 'timeline-motion-theme-v1';
+  var q = new URLSearchParams(location.search).get('theme'), saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage unavailable */ }
+  var cur = THEMES.filter(function (t) { return t.id === (q || saved || window.TIMELINE_DEFAULT_THEME); })[0] || THEMES[0];
+  var bar = document.getElementById('themes');
+  var frames = [].slice.call(document.querySelectorAll('.frame iframe'));
+  bar.innerHTML = THEMES.map(function (t) {
+    return '<button data-id="' + t.id + '"><i style="background:linear-gradient(135deg,' + t.swatch[1] + ' 50%,' + t.swatch[0] + ' 50%)"></i>' + t.label + '</button>';
+  }).join('');
+  function apply() {
+    document.documentElement.dataset.theme = cur.id;
+    frames.forEach(function (f) { f.src = f.dataset.src + '?embed&theme=' + cur.id; });
+    [].forEach.call(bar.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.id === cur.id); });
+    try { localStorage.setItem(KEY, cur.id); } catch (e) { /* storage unavailable */ }
+  }
+  bar.onclick = function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    cur = THEMES.filter(function (t) { return t.id === b.dataset.id; })[0] || cur;
+    apply();
+  };
+  apply();
+})();
+</script>
+</body>
+</html>

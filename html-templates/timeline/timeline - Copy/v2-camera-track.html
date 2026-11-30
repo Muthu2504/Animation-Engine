@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline Camera Track</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="timeline-core.css">
+<style>
+  /* Variant 2 — Camera Track
+     Staging: one-at-a-time → recall overview.
+     A vertical spine runs down a tall "world"; the camera glides from event to event.
+     On arrival a colour slab wipes across the image slot and uncovers the photo (Ken Burns drift),
+     the date rises character by character and the copy follows. Past events stay but dim.
+     Ending: the camera pulls back to show the whole journey at once. */
+  .ct-world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 0; }
+  .ct-glow { position: absolute; inset: 0; background: radial-gradient(1200px 700px at 50% 50%, rgba(47,123,255,.12), transparent 70%); }
+
+  .ct-intro { position: absolute; left: 0; width: 1920px; text-align: center; transform: translateY(-50%); }
+  .ct-intro .k { font-size: 28px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--secondary); }
+  .ct-intro .h { margin-top: 16px; font-size: 104px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+  .ch { display: inline-block; }
+  .mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; }
+
+  .ct-spine, .ct-fill { position: absolute; left: 957px; width: 6px; border-radius: 3px; }
+  .ct-spine { background: var(--border); }
+  .ct-fill { background: linear-gradient(180deg, var(--secondary), var(--primary)); box-shadow: 0 0 24px rgba(47,123,255,.5); }
+
+  .ct-dot { position: absolute; left: 960px; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--primary); border: 8px solid var(--bg); box-shadow: 0 0 0 4px var(--primary); }
+  .ct-ring { position: absolute; left: 960px; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 4px solid var(--primary); }
+  .ct-tick { position: absolute; height: 4px; margin-top: -2px; background: var(--primary); }
+
+  .ct-media { position: absolute; width: 760px; height: 440px; margin-top: -220px; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-raised); }
+  .ct-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ct-slab { position: absolute; inset: 0; background: var(--primary); }
+  .ct-media.alt .ct-slab { background: var(--secondary); }
+
+  .ct-copy { position: absolute; width: 760px; transform: translateY(-50%); }
+  .ct-copy.right { text-align: left; }
+  .ct-copy.left { text-align: right; }
+  .ct-date { font-size: 132px; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .ct-date .ch { background: linear-gradient(180deg, #fff, #9CC0FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ct-intro .h { padding: 0 120px; }
+  .ct-title { margin-top: 18px; font-size: 54px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+  .ct-text { margin-top: 14px; font-size: 30px; line-height: 1.45; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .ct-hud { position: absolute; left: 80px; bottom: 64px; font-size: 26px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .ct-hud b { color: var(--text); font-size: 40px; }
+  .ct-label { position: absolute; right: 80px; top: 64px; font-size: 22px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<script src="timeline-core.js"></script>
+<script>
+TimelineMotion.mount({
+  id: 'camera',
+  name: 'Camera Track',
+
+  // intro 1.2s → 2.8s per event → 2.2s pull-back overview
+  duration: (n) => 1.2 + n * 2.8 + 2.2,
+
+  build(stage, data, U) {
+    const { el, esc, splitChars } = U;
+    const items = data.items, n = items.length;
+    const GAP = 600, CX = 960;
+    const Y = (i) => 540 + i * GAP;              // world y of event i (i = −1 is the intro)
+    const S = 2.8, M = (k) => 1.2 + k * S;       // camera starts moving to event k
+    const R = (k) => M(k) + 0.55;                // event k reveal starts
+    const OUT = 1.2 + n * S;                     // pull-back starts
+
+    // Overview framing (intro heading → last event)
+    const top = Y(-1) - 160, bottom = Y(n - 1) + 260;
+    const sOv = Math.min(1, 980 / (bottom - top));
+    const cOv = (top + bottom) / 2;
+
+    stage.append(el('div', 'ct-glow'));
+    const world = el('div', 'ct-world');
+    stage.append(world);
+
+    const intro = el('div', 'ct-intro', `<div class="k mask"><span>${esc(data.kicker)}</span></div><div class="h">${splitChars(data.heading)}</div>`);
+    intro.style.top = Y(-1) + 'px';
+    const introK = intro.querySelector('.k span'), introChars = [...intro.querySelectorAll('.h .ch')];
+
+    const spine = el('div', 'ct-spine'), fill = el('div', 'ct-fill');
+    const spineTop = Y(0) - GAP * 0.45, spineBottom = Y(n - 1) + GAP * 0.45;
+    spine.style.top = fill.style.top = spineTop + 'px';
+    world.append(intro, spine, fill);
+
+    const nodes = items.map((it, i) => {
+      const imgLeft = i % 2 === 0;                // image on the left of the spine for even events
+      const media = el('div', 'ct-media' + (i % 2 ? ' alt' : ''), `<img alt="" src="${U.image(it, i)}"><div class="ct-slab"></div>`);
+      media.style.top = Y(i) + 'px';
+      media.style.left = (imgLeft ? CX - 60 - 760 : CX + 60) + 'px';
+
+      const copy = el('div', 'ct-copy ' + (imgLeft ? 'right' : 'left'), `
+        <div class="ct-date">${splitChars(it.date)}</div>
+        <div class="mask" style="display:block"><div class="ct-title">${esc(it.title)}</div></div>
+        ${it.text ? `<div class="ct-text">${esc(it.text)}</div>` : ''}`);
+      copy.style.top = Y(i) + 'px';
+      copy.style.left = (imgLeft ? CX + 80 : CX - 80 - 760) + 'px';
+
+      const tick = el('div', 'ct-tick');
+      tick.style.top = Y(i) + 'px';
+      tick.style.left = (imgLeft ? CX - 60 : CX) + 'px';
+      tick.style.width = '60px';
+      tick.style.transformOrigin = imgLeft ? '100% 50%' : '0 50%';
+
+      const ring = el('div', 'ct-ring'); ring.style.top = Y(i) + 'px';
+      const dot = el('div', 'ct-dot'); dot.style.top = Y(i) + 'px';
+      world.append(tick, media, copy, ring, dot);
+      return {
+        imgLeft, media, copy, tick, ring, dot,
+        pic: media.querySelector('img'), slab: media.querySelector('.ct-slab'),
+        chars: [...copy.querySelectorAll('.ct-date .ch')], title: copy.querySelector('.ct-title'), text: copy.querySelector('.ct-text'),
+      };
+    });
+
+    const hud = el('div', 'ct-hud'), label = el('div', 'ct-label', esc(data.kicker));
+    stage.append(hud, label);
+
+    return function update(t) {
+      // Camera focus f: −1 (intro) → 0 → … → n−1
+      let f = -1;
+      for (let k = 0; k < n; k++) f = U.lerp(f, k, U.inOutCubic(U.p(t, M(k), 0.9)));
+      const o = U.inOutCubic(U.p(t, OUT, 1.4));
+      const sc = U.lerp(1, sOv, o);
+      const cy = U.lerp(540 + f * GAP, cOv, o);
+      world.style.transform = `translateY(${540 - cy * sc}px) scale(${sc})`;
+
+      // Intro heading
+      introK.style.transform = `translateY(${(1 - U.outCubic(U.p(t, 0.05, 0.6))) * 110}%)`;
+      introChars.forEach((c, j) => {
+        const k = U.outBack(U.p(t, 0.15 + j * 0.025, 0.55));
+        c.style.transform = `translateY(${(1 - k) * 60}px)`;
+        c.style.opacity = U.p(t, 0.15 + j * 0.025, 0.2);
+      });
+      intro.style.opacity = U.lerp(U.clamp(1 - (f + 1) * 0.75), 1, o);
+
+      // Spine fills toward the camera
+      spine.style.height = (U.outCubic(U.p(t, 0.5, 1.2)) * (spineBottom - spineTop)) + 'px';
+      spine.style.opacity = U.p(t, 0.5, 0.3);
+      const fillTo = Math.max(spineTop, U.lerp(Y(f), spineBottom, o));
+      fill.style.height = (fillTo - spineTop) + 'px';
+
+      // HUD
+      const active = U.clamp(Math.round(f), 0, n - 1);
+      const hudOn = U.p(t, M(0) + 0.3, 0.4) * (1 - o);
+      hud.style.opacity = label.style.opacity = hudOn;
+      hud.innerHTML = `<b>${String(active + 1).padStart(2, '0')}</b> / ${String(n).padStart(2, '0')}`;
+
+      nodes.forEach((nd, i) => {
+        const r = R(i);
+        const w = U.clamp(1 - Math.abs(f - i));
+        const shown = U.lerp(0.25 + 0.75 * w, 1, o);
+        const dir = nd.imgLeft ? 1 : -1;           // +1 when the spine is to the right of the image
+
+        // Dot + pulse ring + connector tick
+        const pop = U.p(t, r - 0.1, 0.45);
+        nd.dot.style.transform = `scale(${pop > 0 ? U.outBack(pop) : 0})`;
+        nd.dot.style.opacity = U.lerp(0.4 + 0.6 * w, 1, o);
+        const pr = U.p(t, r, 0.9);
+        nd.ring.style.transform = `scale(${1 + pr * 2.2})`;
+        nd.ring.style.opacity = pr > 0 && pr < 1 ? 0.7 * (1 - pr) : 0;
+        nd.tick.style.transform = `scaleX(${U.outCubic(U.p(t, r, 0.3))})`;
+        nd.tick.style.opacity = shown;
+
+        // Slab wipe: grows from the spine side, then exits to the far side uncovering the photo
+        const a = U.inOutCubic(U.p(t, r + 0.1, 0.4));
+        const b = U.inOutCubic(U.p(t, r + 0.5, 0.45));
+        const near = nd.imgLeft ? '100% 50%' : '0 50%', far = nd.imgLeft ? '0 50%' : '100% 50%';
+        nd.slab.style.transformOrigin = b > 0 ? far : near;
+        nd.slab.style.transform = `scaleX(${b > 0 ? 1 - b : a})`;
+        nd.pic.style.opacity = b > 0 ? 1 : 0;
+        nd.media.style.visibility = a > 0 ? 'visible' : 'hidden';
+        const kb = 1.28 - 0.18 * U.outExpo(U.p(t, r + 0.5, 1.2)) - 0.08 * U.p(t, r + 0.5, 4);
+        nd.pic.style.transform = `scale(${kb}) translateX(${dir * -12 * U.p(t, r + 0.5, 4)}px)`;
+        nd.pic.style.filter = `grayscale(${(1 - shown) * 1.1}) brightness(${0.6 + 0.4 * shown})`;
+        nd.media.style.boxShadow = w > 0.6 && o < 0.5 ? '0 30px 80px rgba(47,123,255,.3)' : 'var(--shadow-raised)';
+
+        // Copy: date chars rise, title unmasks, text fades up
+        nd.copy.style.opacity = shown;
+        nd.chars.forEach((c, j) => {
+          const k = U.outBack(U.p(t, r + 0.3 + j * 0.05, 0.5));
+          c.style.transform = `translateY(${(1 - k) * 80}px) rotate(${(1 - k) * dir * 8}deg)`;
+          c.style.opacity = U.p(t, r + 0.3 + j * 0.05, 0.15);
+        });
+        const ti = U.outCubic(U.p(t, r + 0.55, 0.6));
+        nd.title.style.transform = `translateY(${(1 - ti) * 110}%)`;
+        if (nd.text) {
+          const tx = U.outCubic(U.p(t, r + 0.75, 0.6));
+          nd.text.style.opacity = tx;
+          nd.text.style.transform = `translateY(${(1 - tx) * 24}px)`;
+        }
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

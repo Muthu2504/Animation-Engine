@@ -1,0 +1,41 @@
+/* Flowchart — node, edge and token styles shared by the six variants. Colours come from ../../process-steps-motion/themes.css. */
+.fc-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+
+/* Node: the outline is an SVG path from the shape library (flow-shapes.js); --t is the shape's tone.
+   .fc-b = tinted body + outline, .fc-f = solid fill when the node is in focus, .fc-x = inner detail lines,
+   .fc-d = scrim on top when the node steps back. */
+.fc-node { position: absolute; color: var(--text); }
+.fc-shape, .fc-dimsvg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.fc-b { fill: color-mix(in srgb, var(--t) 11%, var(--surface)); stroke: var(--t); stroke-width: 3; stroke-linejoin: round; }
+.fc-open .fc-b { fill: transparent; stroke: none; }
+.fc-f { fill: var(--t); opacity: 0; }
+.fc-x { fill: none; stroke: var(--t); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.fc-dimsvg { z-index: 2; }
+.fc-d { fill: var(--bg); opacity: 0; }
+.fc-in { position: absolute; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center;
+  font-size: 22px; font-weight: 600; line-height: 1.22; letter-spacing: -.005em; overflow-wrap: break-word; word-break: normal; hyphens: manual; text-wrap: balance; }
+.fc-t { min-width: 0; }
+.fc-ic { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--t); background: color-mix(in srgb, var(--t) 18%, transparent); }
+.fc-kind { position: absolute; top: -13px; left: 18px; padding: 2px 10px; border-radius: 999px; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+  font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--on-accent); background: var(--t); z-index: 3; box-shadow: 0 0 0 3px var(--bg); }
+
+/* Edge label pill (yes / no / any short word). */
+.fc-pill { position: absolute; transform: translate(-50%, -50%); padding: 4px 12px; border-radius: 999px; white-space: nowrap;
+  font-size: 16px; font-weight: 700; color: var(--on-accent); background: var(--t); box-shadow: 0 0 0 4px var(--bg); }
+
+/* Badges: outcome stamps, attempt counter, scenario tags. */
+.fc-badge { position: absolute; transform: translate(-50%, -100%); display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+  font-size: 17px; font-weight: 700; color: var(--on-accent); background: var(--t); box-shadow: 0 10px 26px color-mix(in srgb, var(--t) 35%, transparent); }
+
+/* Blueprint grid (Draft variant). */
+.fc-grid { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(color-mix(in srgb, var(--primary) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--primary) 9%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px; }
+
+/* ── Explanation caption ───────────────────────────────── */
+.fc-cap { position: absolute; --t: var(--primary); }
+.fc-cap-rule { display: block; width: 72px; height: 3px; border-radius: 2px; background: var(--t); transform-origin: 0 50%; margin-bottom: 12px; }
+.fc-cap-k { font-size: 20px; font-weight: 600; color: var(--t); margin-bottom: 6px; }
+.fc-cap-t { font-size: 30px; font-weight: 500; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; text-wrap: pretty; max-width: 1300px; }
+.fc-cap-col { transform: translateY(-50%); }
+.fc-cap-col .fc-cap-t { font-size: 30px; }

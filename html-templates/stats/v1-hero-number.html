@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats · Hero Number</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="stats-core.css">
+<style>
+  /* Variant 1 — Hero Number. Mirrors StatCounter (size "hero", emphasis "underline"):
+     number = display 120 × 1.6 = 192px, primary colour; label = h3 40px muted; DeltaBadge size lg under it.
+     One stat per beat: enter → 42-frame count-up → underline → hold → exit (12 frames) while the next one enters. */
+  .sc { position: absolute; left: 96px; top: 100px; width: 1728px; height: 880px; display: flex; align-items: center; justify-content: center; }
+  .sc-in { display: inline-flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; font-family: var(--font-heading); }
+  .sc-num { position: relative; display: inline-flex; font-size: 192px; color: var(--primary); }
+  .sc-num .cn-pre, .sc-num .cn-suf { color: var(--primary); }
+  .sc-line { position: absolute; left: 0; bottom: -27px; height: 8px; border-radius: var(--radius); background: var(--secondary); }
+  .sc-label { margin-top: 38px; color: var(--text-muted); font-family: var(--font); font-size: 40px; font-weight: 500; line-height: 1.25; max-width: 1141px; }
+  .sc-delta { margin-top: 8px; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="stats-core.js"></script>
+<script>
+StatsMotion.mount({
+  id: 'hero',
+  name: 'Hero Number',
+  maxItems: 8,
+  note: 'One stat at a time (from StatCounter).',
+
+  // frames: intro 14 · each beat = 42-frame count + hold · last exit 12
+  duration: (n, P) => 14 + n * (42 + Math.round(48 * P.hold)) + 12,
+
+  build(stage, data, U, o) {
+    const items = data.items, n = items.length;
+    const T0 = 14, B = 42 + Math.round(48 * o.P.hold);
+    const head = U.head(stage, data);
+    const spring = U.springOf(o.motion);
+
+    const beats = items.map((it, i) => {
+      const cn = U.counter(it);
+      const num = U.el('div', 'sc-num'); num.append(cn.el);
+      const line = U.el('div', 'sc-line'); num.append(line);
+      const label = U.el('div', 'sc-label', U.esc(it.label));
+      const d = U.deltaOf(it) ? U.delta(U.deltaOf(it), 'lg') : null;
+      const inner = U.el('div', 'sc-in'); inner.append(num, label);
+      if (d) { const w = U.el('div', 'sc-delta'); w.append(d.el); inner.append(w); }
+      const layer = U.el('div', 'sc'); layer.append(inner);
+      stage.append(layer);
+      return { layer, cn, num, line, label, d };
+    });
+
+    return function update(f) {
+      head(f);
+      beats.forEach((b, i) => {
+        const s = T0 + i * B, exitAt = i === n - 1 ? null : s + B;
+        const x = U.exit(f, exitAt);
+        b.layer.style.visibility = f >= s - 1 && (exitAt == null || f <= exitAt + 13) ? 'visible' : 'hidden';
+
+        U.put(b.num, o.motion, U.prog(f, s, spring), x, 160);
+        b.cn.set(U.count(f, s));
+        const settled = s + 42;
+        b.line.style.width = (U.ease(f, settled - 6, 20) * 100) + '%';
+        U.put(b.label, o.motion, U.prog(f, s + 8, spring), x, 80);
+        if (b.d) b.d.update(f, settled - 8, x);
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

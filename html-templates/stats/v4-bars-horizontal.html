@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats · Bars Horizontal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="stats-core.css">
+<style>
+  /* Variant 4 — Bars · Horizontal. Same geometry as BarChart (orientation "horizontal"): category labels right-aligned left of the axis,
+     bars 60% of their row (max 80px) with their right ends rounded, the counting value at the bar tip, axis line in the border colour.
+     Each bar grows on the "smooth" spring, 5 frames apart. Use it when labels are long. */
+  .bc-v { font-family: var(--font-heading); font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bc-l { font-family: var(--font); font-size: 24px; font-weight: 500; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="stats-core.js"></script>
+<script>
+StatsMotion.mount({
+  id: 'hbars',
+  name: 'Bars · Horizontal',
+  maxItems: 8,
+  note: 'Bars that grow from the axis, good for long labels (from BarChart).',
+
+  duration: (n, P) => 14 + Math.max(0, n - 1) * Math.max(1, Math.round(5 * P.stagger)) + 24 + Math.round(70 * P.hold),
+
+  build(stage, data, U, o) {
+    const items = data.items, n = items.length;
+    const T0 = 14, STAG = Math.max(1, Math.round(5 * o.P.stagger));
+    const width = 1728 * 0.8, height = 740 - 20, vfs = 32, lfs = 24;
+    const vals = items.map((it) => U.parse(it.value));
+    const longest = Math.max(...items.map((it) => String(it.label).length));
+    const labelW = Math.min(width * 0.35, longest * lfs * 0.58 + 24);
+    const longestV = Math.max(...vals.map((v) => U.fmt(v.v, v.dec).length));
+    const valuePad = longestV * vfs * 0.62 + 16 + 40;       // a little extra room for a prefix / suffix
+    const plotW = Math.max(0, width - labelW - valuePad), baseX = labelW;
+    const scaleMax = Math.max(...vals.map((v) => v.v), 1e-9);
+    const slotH = height / n, barH = Math.min(slotH * 0.6, 80), R = U.radius();
+
+    const head = U.head(stage, data);
+    const place = U.el('div', 'place'); place.style.cssText = 'left:96px;top:250px;width:1728px;height:740px';
+    place.innerHTML = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="overflow:visible">
+      ${items.map(() => '<g class="b"><path/><text class="bc-l" text-anchor="end"></text><text class="bc-v"></text></g>').join('')}
+      <line x1="${baseX}" x2="${baseX}" y1="0" y2="${height}" stroke="var(--border)" stroke-width="${U.stroke}"/></svg>`;
+    stage.append(place);
+    const bars = [...place.querySelectorAll('g.b')].map((g, i) => ({ g, path: g.querySelector('path'), lab: g.querySelector('.bc-l'), val: g.querySelector('.bc-v'), hl: !!items[i].highlight }));
+    bars.forEach((b, i) => {
+      b.path.style.fill = b.hl ? 'var(--primary)' : 'var(--muted)';
+      b.val.style.fill = b.hl ? 'var(--primary)' : 'var(--text)';
+      b.lab.style.fill = b.hl ? 'var(--text)' : 'var(--text-muted)';
+      b.lab.textContent = items[i].label;
+    });
+
+    const right = (x, y, w, h, r) => {
+      if (h <= 0 || w <= 0) return '';
+      r = Math.max(0, Math.min(r, h / 2, w));
+      return `M${x},${y} L${x + w - r},${y} A${r},${r} 0 0 1 ${x + w},${y + r} L${x + w},${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} L${x},${y + h} Z`;
+    };
+    const move = (motion, p, cx, cy) => {
+      const q = 1 - p, D = 140;
+      if (motion === 'left') return [`translate(${-q * D} 0)`, 1];
+      if (motion === 'right') return [`translate(${q * D} 0)`, 1];
+      if (motion === 'top') return [`translate(0 ${-q * D})`, 1];
+      if (motion === 'bottom') return [`translate(0 ${q * D})`, 1];
+      if (motion === 'fade') return ['', U.clamp(p)];
+      if (motion === 'pop') return [`translate(${cx} ${cy}) scale(${0.6 + 0.4 * p}) translate(${-cx} ${-cy})`, 1];
+      if (motion === 'slam') return [`translate(${cx} ${cy}) scale(${1.6 - 0.6 * p}) translate(${-cx} ${-cy})`, U.clamp(p * 3)];
+      return ['', 1];
+    };
+
+    return function update(f) {
+      head(f);
+      bars.forEach((b, i) => {
+        const s = T0 + U.rank(i, n, o.order) * STAG;
+        const p = U.prog(f, s, U.springOf(o.motion));
+        const { v, dec } = vals[i];
+        const w = (Math.min(Math.max(0, v), scaleMax) / scaleMax) * plotW * p;
+        const y = i * slotH + (slotH - barH) / 2, cy = y + barH / 2;
+        b.path.setAttribute('d', right(baseX, y, w, barH, R));
+        b.lab.setAttribute('x', baseX - 16); b.lab.setAttribute('y', cy + lfs * 0.35); b.lab.setAttribute('opacity', Math.min(1, p * 3));
+        b.val.setAttribute('x', baseX + w + 16); b.val.setAttribute('y', cy + vfs * 0.35); b.val.setAttribute('opacity', Math.min(1, p * 4));
+        const it = items[i];
+        b.val.textContent = (it.prefix || '') + U.fmt(v * p, dec) + (it.suffix || '');
+        const [tr, op] = move(o.motion, p, baseX, cy);
+        b.g.setAttribute('transform', tr); b.g.setAttribute('opacity', op);
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

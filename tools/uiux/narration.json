@@ -1,0 +1,30 @@
+[
+  {
+    "text": "Ever opened an app, got annoyed, and just deleted it? It comes down to two things: UI and UX.",
+    "ssml": "Ever opened an app, <break time=\"220ms\"/> got annoyed, <break time=\"160ms\"/> and just deleted it? <break time=\"420ms\"/> It comes down to two things: <break time=\"200ms\"/> <emphasis level=\"moderate\">UI</emphasis> <break time=\"90ms\"/> and <emphasis level=\"moderate\">UX</emphasis>."
+  },
+  {
+    "text": "UI is the user interface. It's what you see: buttons, colors, text, layout. UI is the look.",
+    "ssml": "<emphasis level=\"moderate\">UI</emphasis> is the user interface. <break time=\"260ms\"/> It's what you <emphasis>see</emphasis>: <break time=\"120ms\"/> buttons, <break time=\"100ms\"/> colors, <break time=\"100ms\"/> text, <break time=\"100ms\"/> layout. <break time=\"300ms\"/> UI is the <emphasis level=\"moderate\">look</emphasis>."
+  },
+  {
+    "text": "UX is the user experience. It's how it feels to use. Can you find things fast? Finish without getting stuck? UX is the feel.",
+    "ssml": "<emphasis level=\"moderate\">UX</emphasis> is the user experience. <break time=\"260ms\"/> It's how it <emphasis>feels</emphasis> to use. <break time=\"300ms\"/> Can you find things fast? <break time=\"220ms\"/> Finish without getting stuck? <break time=\"320ms\"/> UX is the <emphasis level=\"moderate\">feel</emphasis>."
+  },
+  {
+    "text": "One example: ordering food in an app.",
+    "ssml": "One example: <break time=\"200ms\"/> ordering food <break time=\"120ms\"/> in an app."
+  },
+  {
+    "text": "This screen looks great, so the UI's fine. But where's the order button? Tiny, hidden in the corner. That's bad UX. The fix? One big, obvious button.",
+    "ssml": "This screen looks great, <break time=\"140ms\"/> so the UI's fine. <break time=\"380ms\"/> But where's the order button? <break time=\"320ms\"/> Tiny. <break time=\"160ms\"/> Hidden in the corner. <break time=\"300ms\"/> That's bad <emphasis level=\"moderate\">UX</emphasis>. <break time=\"380ms\"/> The fix? <break time=\"260ms\"/> One big, <break time=\"100ms\"/> obvious button."
+  },
+  {
+    "text": "Now it's easy. Pick a dish, add to cart, pay. Three taps. Less effort.",
+    "ssml": "Now it's easy. <break time=\"300ms\"/> Pick a dish, <break time=\"140ms\"/> add to cart, <break time=\"140ms\"/> pay. <break time=\"260ms\"/> <emphasis level=\"moderate\">Three</emphasis> taps. <break time=\"260ms\"/> Less effort."
+  },
+  {
+    "text": "So: UI is how it looks. UX is how it works. A great product needs both.",
+    "ssml": "So: <break time=\"200ms\"/> <emphasis level=\"moderate\">UI</emphasis> is how it looks. <break time=\"260ms\"/> <emphasis level=\"moderate\">UX</emphasis> is how it works. <break time=\"340ms\"/> A great product <break time=\"120ms\"/> needs <emphasis level=\"moderate\">both</emphasis>."
+  }
+]

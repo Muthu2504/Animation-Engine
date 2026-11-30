@@ -1,0 +1,102 @@
+/* Progress kit — the real components' styles (ProgressBar, Loading, Countdown), theme tokens only. Shared by
+ * progress-bar-motion, loading-motion and countdown-motion.
+ * Sizes from src/theme: h3 40 · body 32 · label 24 · radius 12 · stroke 4 · space(n) = 8n. */
+
+/* ProgressBar · bar / segmented */
+.pb-list { position: absolute; left: 360px; width: 1200px; top: 300px; bottom: 120px; display: flex; flex-direction: column; justify-content: center; gap: 32px; font-family: var(--font); }
+.pb-row { display: flex; flex-direction: column; gap: 12px; }
+.pb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.pb-l { font-size: 24px; font-weight: 500; line-height: 1.2; color: var(--text); }
+.pb-v { font-family: var(--font-heading); font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--ac); font-variant-numeric: tabular-nums; }
+.pb-track { height: 24px; border-radius: 12px; background: var(--raised); overflow: hidden; }
+.pb-track b { display: block; height: 100%; width: 0; border-radius: 12px; background: var(--ac); }
+.pb-segs { display: flex; gap: 8px; }
+.pb-segs i { flex: 1; height: 24px; border-radius: calc(var(--radius) / 3); background: var(--raised); overflow: hidden; }
+.pb-segs b { display: block; height: 100%; width: 0; background: var(--ac); }
+
+/* ProgressBar · circular */
+.pc-cam { position: absolute; left: 50%; top: 58%; transform-origin: 50% 50%; }
+.pc-row { display: flex; gap: 40px; justify-content: center; }
+.pc { display: flex; flex-direction: column; align-items: center; gap: 16px; font-family: var(--font); }
+.pc-ring { position: relative; }
+.pc-ring svg { display: block; transform: rotate(-90deg); }
+.pc-tr { fill: none; stroke: var(--raised); }
+.pc-fill { fill: none; stroke: var(--ac); stroke-linecap: round; stroke-dasharray: 0 999; }
+.pc-v { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.pc-l { font-size: 24px; font-weight: 500; color: var(--text-muted); text-align: center; }
+
+/* ProgressBar · steps */
+.ps { position: absolute; left: 260px; width: 1400px; top: 520px; display: flex; font-family: var(--font); }
+.ps-step { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ps-line { position: absolute; left: calc(50% + 40px); width: calc(100% - 80px); top: 30px; height: 4px; border-radius: 2px; background: var(--border); }
+.ps-line b { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--ac); }
+.ps-dot { width: 64px; height: 64px; box-sizing: border-box; border-radius: 50%; border: 4px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-heading); font-size: 24px; font-weight: 700; color: var(--text-muted); }
+.ps-ok { display: none; place-items: center; color: var(--on-accent); }
+.ps-l { font-size: 24px; font-weight: 500; line-height: 1.2; text-align: center; padding: 0 8px; color: var(--text-muted); }
+.ps-l.on { color: var(--text); } .ps-l.act { font-weight: 700; }
+
+/* Loading */
+.ld { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 24px; font-family: var(--font); }
+.ld-tr { fill: none; stroke: var(--raised); }
+.ld-arc { fill: none; stroke: var(--primary); stroke-linecap: round; }
+.ld-l { font-size: 24px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+.ld-dots { display: inline-block; width: 1.2em; text-align: left; }
+.ld-dotrow { display: flex; gap: 22px; align-items: center; height: 96px; }
+.ld-dotrow i { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); }
+.sh-wrap { width: 560px; align-items: stretch; }
+.sh-card { position: relative; overflow: hidden; padding: 28px; display: flex; flex-direction: column; gap: 24px; border-radius: var(--radius);
+  background: var(--surface); border: 2px solid var(--border); box-shadow: var(--shadow-card); }
+.sh-top { display: flex; align-items: center; gap: 20px; }
+.sh-col { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.sh-b { display: block; background: var(--raised); border-radius: calc(var(--radius) / 2); }
+.sh-av { width: 72px; height: 72px; border-radius: 50%; flex: none; }
+.sh-media { height: 128px; border-radius: var(--radius); }
+.sh-lines { display: flex; flex-direction: column; gap: 16px; }
+.sh-sweep { position: absolute; top: 0; bottom: 0; width: 45%; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 12%, transparent) 50%, transparent); }
+
+/* Countdown · ring */
+.cd { position: absolute; left: 50%; top: 58%; display: inline-flex; flex-direction: column; align-items: center; gap: 24px; font-family: var(--font); }
+.cd-ring { position: relative; width: 320px; height: 320px; }
+.cd-ring svg { display: block; transform: rotate(-90deg); }
+.cd-arc { fill: none; stroke-linecap: round; }
+.cd-n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-size: 120px; font-weight: 700;
+  letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.cd-l { font-size: 24px; font-weight: 500; color: var(--text-muted); text-align: center; }
+
+/* Camera layer + layouts */
+.kc-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.pc-abs { position: absolute; left: 0; right: 0; top: 440px; display: flex; gap: 40px; justify-content: center; }
+.ld-c { position: absolute; left: 50%; top: 58%; transform-origin: 50% 50%; }
+.ld-grid { position: absolute; left: 0; right: 0; top: 380px; display: flex; gap: 40px; justify-content: center; align-items: flex-start; }
+.ld-grid .sh-wrap { width: 500px; }
+
+/* Loading · skeleton */
+.sk-wrap { align-items: stretch; }
+.sk-lines { display: flex; flex-direction: column; gap: 20px; }
+
+/* Countdown · flip digits */
+.fl-row { display: flex; align-items: center; perspective: 1280px; }
+.fl-card { position: relative; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-card); overflow: hidden; display: flex; align-items: center; justify-content: center; transform-origin: 50% 50%; }
+.fl-card b { font-family: var(--font-heading); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.fl-mid { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--bg); }
+.fl-top { position: absolute; left: 0; right: 0; top: 0; height: 50%; background: var(--text); opacity: .04; }
+.fl-colon { display: flex; flex-direction: column; align-items: center; }
+.fl-colon i { width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); }
+
+/* Countdown · bar */
+.cdb { width: 640px; align-items: stretch; gap: 16px; }
+.cdb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+.cdb-l { flex: 1; font-size: 24px; font-weight: 500; color: var(--text); }
+.cdb-v { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* Long labels wrap inside their own item and never spill into neighbours */
+.pc-l, .ps-l, .pb-l, .ld-l, .cd-l, .cdb-l { overflow-wrap: anywhere; }
+.ps-step { min-width: 0; }
+.pc { min-width: 0; }
+.ld-grid .ld-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* Leave the bottom of the frame for the explanation panel */
+.pb-list { bottom: 330px; }
+.pc-abs { top: 380px; }

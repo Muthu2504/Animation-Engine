@@ -1,0 +1,194 @@
+/* Charts — styles for bar/, line/, donut/. Shell styles come from ../../process-steps-motion/steps-core.css.
+   Look follows our chart components: rounded-top bars, the largest value in the primary colour, soft area, clean legend. */
+.fx-w { display: inline-block; }
+.ck-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.ck-grid { stroke: color-mix(in srgb, var(--text) 8%, transparent); stroke-width: 2; stroke-dasharray: 3 10; stroke-linecap: round; }
+.ck-base { stroke: color-mix(in srgb, var(--text) 22%, transparent); stroke-width: 3; stroke-linecap: round; }
+
+/* ── Bar ── */
+.cb-col { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.cb-bar { position: absolute; transform-origin: 50% 100%; border-radius: 18px 18px 6px 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--muted) 85%, var(--surface)), color-mix(in srgb, var(--muted) 55%, var(--surface))); }
+.cb-bar.hi { background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 80%, #fff), var(--primary)); box-shadow: 0 18px 50px color-mix(in srgb, var(--primary) 40%, transparent); }
+.cb-bar.seg { display: flex; flex-direction: column; gap: 6px; background: none; box-shadow: none; border-radius: 0; }
+.cb-bar.seg i { flex: 1; border-radius: 8px; background: color-mix(in srgb, var(--muted) 80%, var(--surface)); }
+.cb-bar.seg.hi i { background: var(--primary); box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 45%, transparent); }
+.cb-bar.seg i.flash { background: #fff; box-shadow: 0 0 22px color-mix(in srgb, var(--primary) 70%, transparent); }
+.cb-val { position: absolute; left: -130px; width: 260px; text-align: center; font-size: 38px; font-weight: 800; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.cb-val.hi { color: var(--primary); }
+.cb-lab { position: absolute; left: -130px; width: 260px; top: 902px; text-align: center; font-size: 28px; font-weight: 600; color: var(--text-muted); }
+.cb-badge { position: absolute; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: var(--on-accent); background: var(--secondary); box-shadow: 0 10px 30px color-mix(in srgb, var(--secondary) 45%, transparent); opacity: 0; z-index: 50; }
+.cb-scan { position: absolute; left: -2px; top: 260px; width: 4px; height: 660px; border-radius: 2px; background: linear-gradient(transparent, var(--primary) 30%, var(--primary) 70%, transparent); box-shadow: 0 0 30px 6px color-mix(in srgb, var(--primary) 45%, transparent); opacity: 0; z-index: 40; }
+.cw-lab { position: absolute; left: 160px; width: 270px; height: 96px; line-height: 96px; text-align: right; font-size: 30px; font-weight: 700; color: var(--text); }
+.cw-track { position: absolute; border-radius: 999px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.cw-bar { position: absolute; border-radius: 999px; overflow: hidden; background: linear-gradient(90deg, color-mix(in srgb, var(--muted) 55%, var(--surface)), color-mix(in srgb, var(--muted) 90%, var(--surface))); }
+.cw-bar.hi { background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 60%, var(--surface)), var(--primary)); box-shadow: 0 10px 30px color-mix(in srgb, var(--primary) 35%, transparent); }
+.cw-edge { position: absolute; top: 0; bottom: 0; width: 60px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85)); filter: blur(4px); }
+.cw-val { position: absolute; height: 96px; line-height: 96px; font-size: 32px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cw-val.hi { color: var(--primary); }
+
+/* ── Line ── */
+.cl-world { position: absolute; inset: 0; }
+.cl-area { fill: url(#clA); }
+.cl-line { fill: none; stroke: var(--primary); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.cl-glow { fill: none; stroke: var(--primary); stroke-width: 24; stroke-linecap: round; opacity: .18; filter: blur(9px); }
+.cl-seg { fill: none; stroke: var(--primary); stroke-width: 7; stroke-linecap: round; }
+.cl-dot { fill: var(--surface); stroke: var(--primary); stroke-width: 6; }
+.cl-dot.hi { fill: var(--primary); stroke: var(--surface); filter: drop-shadow(0 0 10px var(--primary)); }
+.cl-ring { fill: none; stroke: var(--primary); stroke-width: 3; opacity: 0; }
+.cl-lab { position: absolute; top: 884px; width: 200px; margin-left: -100px; text-align: center; font-size: 28px; font-weight: 600; color: var(--text-muted); }
+.cl-tag { position: absolute; width: 200px; margin-left: -100px; text-align: center; font-size: 32px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.cl-tag.hi { color: var(--primary); }
+.cl-col { position: absolute; transform-origin: 50% 100%; border-radius: 16px 16px 4px 4px; background: color-mix(in srgb, var(--muted) 70%, var(--surface)); }
+.cl-col.hi { background: color-mix(in srgb, var(--primary) 55%, var(--surface)); }
+.cl-badge { position: absolute; display: flex; flex-direction: column; padding: 14px 24px; border-radius: 20px; transform-origin: 0 100%; opacity: 0;
+  background: var(--surface); box-shadow: var(--shadow-raised), inset 0 0 0 2px color-mix(in srgb, var(--positive) 45%, transparent); }
+.cl-badge b { font-size: 44px; font-weight: 900; color: var(--positive); line-height: 1.05; }
+.cl-badge span { font-size: 20px; font-weight: 600; color: var(--text-muted); }
+
+/* ── Donut ── */
+.cd-world { position: absolute; inset: 0; }
+.cd-track { fill: none; stroke: color-mix(in srgb, var(--text) 6%, transparent); stroke-width: 96; }
+.cd-slice { fill: none; stroke-width: 96; }
+.cd-slice.hi { filter: drop-shadow(0 8px 18px rgba(0,0,0,.18)); }
+.cd-center { position: absolute; left: 500px; top: 500px; width: 400px; height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cd-center b { font-size: 84px; font-weight: 900; letter-spacing: -.03em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.cd-center span { font-size: 28px; font-weight: 600; color: var(--text-muted); margin-top: 6px; }
+.cd-leg { position: absolute; left: 1180px; width: 560px; height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 24px; border-radius: 32px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent); box-shadow: inset 0 0 0 1.5px var(--border); font-size: 30px; font-weight: 700; color: var(--text); }
+.cd-leg i { width: 22px; height: 22px; border-radius: 50%; flex: none; }
+.cd-leg span { flex: 1; } .cd-leg b { font-variant-numeric: tabular-nums; }
+.cd-lead { fill: none; stroke-width: 3; stroke-linecap: round; }
+.cd-call { position: absolute; transform: translateY(-50%); display: flex; flex-direction: column; white-space: nowrap; }
+.cd-call.l { transform: translate(-100%, -50%); align-items: flex-end; }
+.cd-call b { font-size: 40px; font-weight: 900; color: var(--text); line-height: 1.05; }
+.cd-call span { font-size: 22px; font-weight: 600; color: var(--text-muted); }
+
+/* ── Donut (modern set) ── */
+.cd-track2 { fill: none; stroke: color-mix(in srgb, var(--text) 5%, transparent); stroke-width: 46; }
+.cd-arc { fill: none; stroke-width: 46; stroke-linecap: round; }
+.cd-tip { fill: #fff; filter: drop-shadow(0 0 10px var(--primary)) drop-shadow(0 0 22px var(--primary)); }
+.cd-leg.on { box-shadow: inset 0 0 0 2px var(--primary), 0 12px 30px color-mix(in srgb, var(--primary) 18%, transparent); background: var(--surface); }
+.cd-rtrack { fill: none; stroke-width: 44; stroke-opacity: .13; }
+.cd-ring { fill: none; stroke-width: 44; stroke-linecap: round; }
+.cd-rhead { filter: drop-shadow(0 0 8px rgba(0,0,0,.25)); }
+.cd-rlab { position: absolute; display: flex; gap: 14px; align-items: baseline; white-space: nowrap; font-size: 26px; font-weight: 600; color: var(--text-muted); }
+.cd-rlab b { font-size: 30px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.cd-bend { fill: none; stroke-width: 46; stroke-linecap: round; stroke-linejoin: round; }
+.cd-blab { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+.cd-blab b { font-size: 34px; font-weight: 800; color: var(--text); } .cd-blab span { font-size: 22px; font-weight: 600; color: var(--text-muted); }
+.cd-chips { position: absolute; left: 0; right: 0; top: 890px; display: flex; justify-content: center; gap: 16px; }
+.cd-chips span { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; font-size: 24px; font-weight: 600; color: var(--text-muted);
+  background: color-mix(in srgb, var(--surface) 75%, transparent); box-shadow: inset 0 0 0 1.5px var(--border); }
+.cd-chips i { width: 16px; height: 16px; border-radius: 50%; } .cd-chips b { color: var(--text); }
+.cd-tick { stroke: var(--muted); stroke-width: 7; stroke-linecap: round; }
+
+/* ── Shared: series chips ── */
+.ck-chips { position: absolute; right: 96px; top: 186px; display: flex; gap: 12px; }
+.ck-chips span { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; font-size: 24px; font-weight: 700; color: var(--text);
+  background: color-mix(in srgb, var(--surface) 80%, transparent); box-shadow: inset 0 0 0 1.5px var(--border); }
+.ck-chips i { width: 16px; height: 16px; border-radius: 50%; }
+
+/* ── Area ── */
+.ca-band { position: absolute; inset: 0; transform-origin: 50% 80%; }
+.ca-fill { stroke: none; }
+.ca-edge { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 3; stroke-linecap: round; }
+.ca-ink { mix-blend-mode: normal; }
+.ca-contour { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linecap: round; opacity: .9; }
+.ca-end { position: absolute; transform: translateY(-50%); display: flex; flex-direction: column; white-space: nowrap; }
+.ca-end b { font-size: 30px; font-weight: 800; color: var(--text); line-height: 1.05; } .ca-end span { font-size: 18px; font-weight: 600; color: var(--text-muted); }
+
+/* ── Pie ── */
+.pp-slice { stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; }
+.pp-slice.hi { filter: drop-shadow(0 14px 30px color-mix(in srgb, var(--primary) 35%, transparent)); }
+.pp-lead { fill: none; stroke-width: 3; stroke-linecap: round; }
+.pp-lab { position: absolute; transform: translateY(-50%); display: flex; flex-direction: column; white-space: nowrap; }
+.pp-lab.l { transform: translate(-100%, -50%); align-items: flex-end; }
+.pp-lab b { font-size: 40px; font-weight: 900; color: var(--text); line-height: 1.05; } .pp-lab span { font-size: 22px; font-weight: 600; color: var(--text-muted); }
+.pp-lab.hit b { color: var(--primary); }
+.pp-ghost { fill: none; stroke: color-mix(in srgb, var(--text) 14%, transparent); stroke-width: 3; stroke-dasharray: 6 10; }
+.pp-3d { position: absolute; inset: 0; transform-origin: 800px 610px; }
+.pp-side { filter: brightness(.72); }
+
+/* ── Stacked ── */
+.cs2-seg { position: absolute; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.cs2-tag { position: absolute; white-space: nowrap; font-size: 24px; font-weight: 800; color: var(--text); opacity: 0; }
+.cs2-rib { opacity: .2; }
+.cs2-axis { position: absolute; left: 96px; top: 210px; font-size: 22px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+
+/* ── Grouped ── */
+.cg-bar { position: absolute; transform-origin: 50% 100%; border-radius: 14px 14px 4px 4px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c)); z-index: 2; }
+.cg-bar.glow { box-shadow: 0 0 34px color-mix(in srgb, var(--c) 55%, transparent); }
+.cg-bar.ghost { filter: grayscale(1); opacity: .3; }
+.cg-val { position: absolute; width: 160px; text-align: center; font-size: 26px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.cg-brk { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.cg-diff { position: absolute; padding: 6px 14px; border-radius: 999px; font-size: 24px; font-weight: 900; white-space: nowrap; transform-origin: 0 50%; opacity: 0; }
+.cg-diff.up { color: var(--positive); background: color-mix(in srgb, var(--positive) 14%, var(--surface)); }
+.cg-diff.down { color: var(--negative); background: color-mix(in srgb, var(--negative) 14%, var(--surface)); }
+.cg-avg { position: absolute; left: 50%; top: 220px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 12px 26px; border-radius: 999px; white-space: nowrap;
+  font-size: 28px; font-weight: 700; color: var(--text); background: var(--surface); box-shadow: var(--shadow-raised); }
+.cg-avg i { width: 18px; height: 18px; border-radius: 50%; } .cg-avg b { font-weight: 900; }
+
+/* ── Gauge ── */
+.gg-track { fill: none; stroke: color-mix(in srgb, var(--text) 7%, transparent); stroke-width: 54; stroke-linecap: round; }
+.gg-fill { fill: none; stroke: url(#ggRamp); stroke-width: 54; stroke-linecap: round; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--primary) 40%, transparent)); }
+.gg-tick { stroke: color-mix(in srgb, var(--text) 20%, transparent); stroke-width: 4; stroke-linecap: round; }
+.gg-tick.major { stroke-width: 6; }
+.gg-tick.on { stroke: var(--primary); }
+.gg-pointer { fill: var(--text); }
+.gg-hub { fill: var(--surface); stroke: var(--text); stroke-width: 8; }
+.gg-needle { filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+.gg-seg { fill: none; stroke: color-mix(in srgb, var(--text) 30%, transparent); stroke-width: 54; stroke-linecap: round; }
+.gg-end { position: absolute; transform: translate(-50%, -50%); font-size: 24px; font-weight: 700; color: var(--text-muted); }
+.gg-centre { position: absolute; left: 660px; top: 600px; width: 600px; display: flex; flex-direction: column; align-items: center; }
+.gg-centre b { font-size: 120px; font-weight: 900; letter-spacing: -.04em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.gg-centre span { font-size: 30px; font-weight: 600; color: var(--text-muted); margin-top: 6px; }
+.gg-pin { stroke: var(--text); stroke-width: 6; stroke-linecap: round; }
+.gg-pinlab { position: absolute; display: flex; flex-direction: column; align-items: center; white-space: nowrap; padding: 8px 18px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
+.gg-pinlab b { font-size: 28px; font-weight: 900; color: var(--text); } .gg-pinlab span { font-size: 18px; font-weight: 600; color: var(--text-muted); }
+.gg-ring { fill: none; stroke: var(--positive); stroke-width: 4; opacity: 0; }
+.gg-gap { fill: none; stroke: var(--negative); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; }
+.gg-verdict { position: absolute; left: 50%; top: 880px; transform: translateX(-50%); padding: 12px 28px; border-radius: 999px; font-size: 30px; font-weight: 800; white-space: nowrap; opacity: 0; }
+.gg-verdict.up { color: var(--positive); background: color-mix(in srgb, var(--positive) 14%, var(--surface)); }
+.gg-verdict.down { color: var(--negative); background: color-mix(in srgb, var(--negative) 14%, var(--surface)); }
+.gg-box { position: absolute; inset: 0; transform-origin: 960px 700px; }
+.gg-glass { position: absolute; left: 520px; top: 350px; width: 880px; height: 460px; border-radius: 440px 440px 0 0; overflow: hidden; pointer-events: none; }
+.gg-glass i { position: absolute; top: 0; bottom: 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); }
+
+/* ── Area · lively set ── */
+.ca-world { position: absolute; inset: 0; transform-origin: 940px 640px; }
+.ca-world.ca-3d, .ca-world.ca-3d .ca-band { transform-style: preserve-3d; }
+.ca-live { position: absolute; left: 1530px; top: 230px; display: flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 999px; font-size: 22px; font-weight: 900; letter-spacing: .14em;
+  color: var(--negative); background: color-mix(in srgb, var(--negative) 12%, var(--surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--negative) 35%, transparent); }
+.ca-live i { width: 12px; height: 12px; border-radius: 50%; background: var(--negative); box-shadow: 0 0 12px var(--negative); }
+.ca-dot { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px var(--primary), 0 0 30px 8px color-mix(in srgb, var(--primary) 55%, transparent); z-index: 5; }
+.ca-tick { position: absolute; padding: 8px 16px; border-radius: 14px; font-size: 32px; font-weight: 900; color: var(--on-accent); background: var(--primary); white-space: nowrap; font-variant-numeric: tabular-nums;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--primary) 35%, transparent); z-index: 5; }
+.ca-pinline { stroke: var(--text); stroke-width: 2.5; stroke-dasharray: 4 8; stroke-linecap: round; opacity: 0; }
+.ca-pin { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 7px var(--secondary), 0 6px 16px rgba(15,23,42,.25); z-index: 6; opacity: 0; }
+.ca-note { position: absolute; display: flex; flex-direction: column; gap: 2px; padding: 14px 22px; border-radius: 18px; white-space: nowrap; z-index: 6;
+  background: var(--surface); box-shadow: var(--shadow-raised), inset 0 0 0 1.5px var(--border); }
+.ca-note span { font-size: 18px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--secondary); }
+.ca-note b { font-size: 40px; font-weight: 900; color: var(--text); line-height: 1.05; } .ca-note em { font-style: normal; font-size: 18px; font-weight: 600; color: var(--text-muted); }
+
+/* ── Pie · modern set ── */
+.pp-world { position: absolute; inset: 0; }
+.pp-wedge { stroke: var(--bg); stroke-width: 7; stroke-linejoin: round; }
+.pp-light { pointer-events: none; }
+.pp-in { position: absolute; display: flex; flex-direction: column; align-items: center; white-space: nowrap; pointer-events: none; }
+.pp-in b { font-size: 38px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.pp-in span { font-size: 20px; font-weight: 700; color: rgba(255,255,255,.9); }
+.pp-legend { position: absolute; left: 1200px; top: 360px; display: flex; flex-direction: column; gap: 14px; }
+.pp-legend span { display: flex; align-items: center; gap: 16px; width: 520px; height: 64px; padding: 0 24px; border-radius: 32px; font-size: 28px; font-weight: 700; color: var(--text);
+  background: color-mix(in srgb, var(--surface) 78%, transparent); box-shadow: inset 0 0 0 1.5px var(--border); }
+.pp-legend span.on { background: var(--surface); box-shadow: inset 0 0 0 2px var(--primary), 0 14px 30px color-mix(in srgb, var(--primary) 18%, transparent); }
+.pp-legend i { width: 20px; height: 20px; border-radius: 50%; flex: none; } .pp-legend b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.pp-cursor { position: absolute; left: 0; top: 0; z-index: 20; filter: drop-shadow(0 6px 10px rgba(0,0,0,.28)); }
+.pp-tip { position: absolute; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; row-gap: 6px; min-width: 260px; padding: 16px 20px; border-radius: 20px; z-index: 19;
+  background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(10px); box-shadow: var(--shadow-raised), inset 0 0 0 1.5px var(--border); }
+.pp-tip i { width: 16px; height: 16px; border-radius: 50%; }
+.pp-tip span { font-size: 22px; font-weight: 700; color: var(--text-muted); }
+.pp-tip b { grid-column: 1 / -1; font-size: 46px; font-weight: 900; color: var(--text); line-height: 1; }
+.pp-tip em { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden; }
+.pp-tip em u { display: block; height: 100%; border-radius: 4px; }

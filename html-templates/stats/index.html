@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats Templates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="stats-core.css">
+<style>
+  body { overflow: auto; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 48px 24px 64px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); }
+  h1 { margin: 8px 0 8px; font-size: 40px; letter-spacing: -.02em; }
+  .lead { margin: 0 0 24px; color: var(--text-muted); max-width: 760px; line-height: 1.6; }
+  .themes-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 28px; }
+  .themes-bar button { display: inline-flex; align-items: center; gap: 9px; padding: 7px 16px 7px 8px; border-radius: 999px; font-size: 14px; cursor: pointer;
+    color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); }
+  .themes-bar button i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); display: inline-block; }
+  .themes-bar button.on { color: var(--text); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: border-color .2s, transform .2s; }
+  .card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--bg); }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .meta { padding: 18px 20px 22px; display: grid; gap: 8px; }
+  .meta h2 { margin: 0; font-size: 20px; }
+  .meta p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+  .src { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); } .src.new { color: var(--secondary); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .tags span { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Template · stats</div>
+    <h1>Stats — 6 variants, 4 themes</h1>
+    <p class="lead">Four variants are built to match our Remotion components (StatCounter, MultiStat, BarChart): same type scale, spacing, springs and timings. Two are new layouts for stat stories we had no component for. In every variant you choose where the stats come in from (rise, left, right, top, bottom, pop, slam, fade), the order they arrive in, and the pace (the gap between stats and the hold). Pick a theme below: it restyles every preview.</p>
+    <nav class="themes-bar" id="themes" aria-label="Theme"></nav>
+    <div class="grid">
+      <a class="card" href="v1-hero-number.html">
+        <div class="frame"><iframe data-src="v1-hero-number.html" title="01 · Hero Number preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <h2>01 · Hero Number</h2>
+          <div class="src">From StatCounter</div>
+          <p>One stat at a time: a 192px number rises in and counts up, an underline draws, then the next stat takes over. For narration that says one number at a time.</p>
+          <div class="tags"><span>one at a time</span><span>count-up</span><span>delta badge</span></div>
+        </div>
+      </a>
+      <a class="card" href="v2-stat-row.html">
+        <div class="frame"><iframe data-src="v2-stat-row.html" title="02 · Stat Row preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <h2>02 · Stat Row</h2>
+          <div class="src">From MultiStat</div>
+          <p>2–4 stat cards side by side with icons, counting numbers and change badges. One card can be highlighted. For a summary where a few numbers belong together.</p>
+          <div class="tags"><span>side by side</span><span>icons</span><span>2–4 stats</span></div>
+        </div>
+      </a>
+      <a class="card" href="v3-bars-vertical.html">
+        <div class="frame"><iframe data-src="v3-bars-vertical.html" title="03 · Bars · Vertical preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <h2>03 · Bars · Vertical</h2>
+          <div class="src">From BarChart</div>
+          <p>Columns grow from the baseline with the value counting above each one. Highlighted bars take the primary colour. For comparing amounts across categories or years.</p>
+          <div class="tags"><span>comparison</span><span>highlight bar</span><span>up to 8</span></div>
+        </div>
+      </a>
+      <a class="card" href="v4-bars-horizontal.html">
+        <div class="frame"><iframe data-src="v4-bars-horizontal.html" title="04 · Bars · Horizontal preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <h2>04 · Bars · Horizontal</h2>
+          <div class="src">From BarChart</div>
+          <p>Bars grow from the axis with the value at the tip and labels on the left. For long labels or ranked lists.</p>
+          <div class="tags"><span>ranking</span><span>long labels</span><span>up to 8</span></div>
+        </div>
+      </a>
+      <a class="card" href="v5-before-after.html">
+        <div class="frame"><iframe data-src="v5-before-after.html" title="05 · Before → After preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <h2>05 · Before → After</h2>
+          <div class="src new">New · no component yet</div>
+          <p>First stat on the left, last on the right; an arrow draws between them and a change badge pops. The “after” number counts up from the “before” value.</p>
+          <div class="tags"><span>change over time</span><span>arrow draw</span><span>delta</span></div>
+        </div>
+      </a>
+      <a class="card" href="v6-ring-stat.html">
+        <div class="frame"><iframe data-src="v6-ring-stat.html" title="06 · Ring Stat preview" loading="lazy"></iframe></div>
+        <div class="meta">
+          <h2>06 · Ring Stat</h2>
+          <div class="src new">New · no component yet</div>
+          <p>A stat inside a progress ring that fills as the number counts. Percent stats fill against 100. For completion, share or score.</p>
+          <div class="tags"><span>progress ring</span><span>percent</span><span>up to 3</span></div>
+        </div>
+      </a>
+    </div>
+  </div>
+<script src="themes.js"></script>
+<script>
+(function () {
+  var THEMES = window.TIMELINE_THEMES || [];
+  var KEY = 'timeline-motion-theme-v1';
+  var q = new URLSearchParams(location.search).get('theme'), saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage unavailable */ }
+  var cur = THEMES.filter(function (t) { return t.id === (q || saved || window.TIMELINE_DEFAULT_THEME); })[0] || THEMES[0];
+  var bar = document.getElementById('themes');
+  var frames = [].slice.call(document.querySelectorAll('.frame iframe'));
+  bar.innerHTML = THEMES.map(function (t) {
+    return '<button data-id="' + t.id + '"><i style="background:linear-gradient(135deg,' + t.swatch[1] + ' 50%,' + t.swatch[0] + ' 50%)"></i>' + t.label + '</button>';
+  }).join('');
+  function apply() {
+    document.documentElement.dataset.theme = cur.id;
+    frames.forEach(function (f) { f.src = f.dataset.src + '?embed&theme=' + cur.id; });
+    [].forEach.call(bar.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.id === cur.id); });
+    try { localStorage.setItem(KEY, cur.id); } catch (e) { /* storage unavailable */ }
+  }
+  bar.onclick = function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    cur = THEMES.filter(function (t) { return t.id === b.dataset.id; })[0] || cur;
+    apply();
+  };
+  apply();
+})();
+</script>
+</body>
+</html>

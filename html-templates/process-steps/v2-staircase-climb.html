@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process Steps · Staircase Climb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="steps-core.css">
+<style>
+  /* Variant 2 — Staircase Climb
+     Staging: rise → climb → celebrate.
+     Blocks rise from the floor, each taller than the last, with an icon badge on top that draws itself.
+     Then a marker hops up the stairs one block at a time (the block it lands on lights up) and bursts at the top. */
+  .sc { --c: var(--primary); }
+  .sc-block { position: absolute; background: var(--surface); border: 2px solid var(--border); border-top: 10px solid var(--c);
+    border-radius: var(--radius) var(--radius) 0 0; box-shadow: var(--shadow-card); padding: 66px 22px 0; overflow: visible; }
+  .sc-badge { position: absolute; left: 50%; top: -58px; width: 92px; height: 92px; margin-left: -46px; border-radius: 50%; background: var(--surface);
+    border: 6px solid var(--c); display: grid; place-items: center; color: var(--c); box-shadow: var(--shadow-card); }
+  .sc-step { font-size: 20px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+  .sc-title { margin-top: 6px; font-size: 30px; font-weight: 800; line-height: 1.12; color: var(--text); }
+  .sc-text { margin-top: 10px; font-size: 22px; line-height: 1.4; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .sc-floor { position: absolute; height: 8px; border-radius: 4px; background: var(--border); }
+  .sc-me { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: var(--primary); color: var(--on-accent);
+    display: grid; place-items: center; box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 28%, transparent), var(--shadow-raised); }
+  .sc-bit { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<script src="themes.js"></script>
+<script src="steps-core.js"></script>
+<script>
+TimelineMotion.mount({
+  id: 'stairs',
+  name: 'Staircase Climb',
+  maxItems: 6,
+
+  // rise (0.9s + 0.5s/step) → climb (1.7s/step) → celebrate (2.2s)
+  duration: (n) => 0.9 + (n - 1) * 0.5 + 1.6 + n * 1.7 + 2.2,
+
+  build(stage, data, U) {
+    const { el, esc } = U;
+    const items = data.items, n = items.length;
+    const X0 = 140, TOTAL = 1640, GAP = 14;
+    const bw = (TOTAL - GAP * (n - 1)) / n;
+    const bx = (i) => X0 + i * (bw + GAP);
+    const BASE = 940, HMIN = 280, HMAX = 650;
+    const bh = (i) => HMIN + (n > 1 ? (i * (HMAX - HMIN)) / (n - 1) : 0);
+    const top = (i) => BASE - bh(i);
+    // where the marker stands on block i (top-left, clear of the badge)
+    const stand = (i) => [bx(i) + 44, top(i) - 30];
+    const ground = [X0 - 70, BASE - 30];
+
+    const T0 = 0.9, STAG = 0.5, FOCUS = 1.7;
+    const at = (i) => T0 + i * STAG;
+    const H0 = at(n - 1) + 1.6;
+    const focusStart = (i) => H0 + i * FOCUS;
+    const SETTLE = H0 + n * FOCUS;
+
+    const head = U.heading(stage, data);
+
+    const floor = el('div', 'sc-floor'); floor.style.cssText = `left:${X0 - 100}px;top:${BASE}px;width:${TOTAL + 200}px`;
+    floor.style.transformOrigin = '0 50%';
+    stage.append(floor);
+
+    const nodes = items.map((it, i) => {
+      const c = U.accent(i);
+      const block = el('div', 'sc-block sc', `<div class="sc-badge">${U.icon(it.icon, 42)}</div>
+        <div class="sc-step">Step ${esc(it.date)}</div><div class="sc-title">${esc(it.title)}</div>${it.text ? `<div class="sc-text">${esc(it.text)}</div>` : ''}`);
+      block.style.cssText = `left:${bx(i)}px;top:${top(i)}px;width:${bw}px;height:${bh(i)}px;--c:${c}`;
+      stage.append(block);
+      return { block, c, badge: block.querySelector('.sc-badge'), icon: block.querySelector('svg'), step: block.querySelector('.sc-step'), title: block.querySelector('.sc-title'), text: block.querySelector('.sc-text') };
+    });
+
+    const me = el('div', 'sc-me', U.icon('flag', 30, 2.4));
+    stage.append(me);
+    const bits = Array.from({ length: 18 }, (_, k) => { const b = el('div', 'sc-bit'); b.style.background = U.accent(k); stage.append(b); return b; });
+
+    return function update(t) {
+      head(t);
+      floor.style.transform = `scaleX(${U.outCubic(U.p(t, 0.1, 0.7))})`;
+
+      const w = nodes.map((_, i) => U.window(t, focusStart(i) + 0.45, focusStart(i) + FOCUS + 0.3, 0.35));
+      const any = Math.min(1, w.reduce((a, b) => a + b, 0));
+
+      nodes.forEach((nd, i) => {
+        const s0 = at(i);
+        const rise = U.outExpo(U.p(t, s0, 0.85));
+        const lit = w[i];
+        nd.block.style.transform = `translateY(${(1 - rise) * (bh(i) + 90) - lit * 14}px)`;
+        nd.block.style.background = `color-mix(in srgb, ${nd.c} ${lit * 13}%, var(--surface))`;
+        nd.block.style.borderColor = lit > 0.4 ? nd.c : 'var(--border)';
+        nd.block.style.borderTopColor = nd.c;
+        nd.block.style.boxShadow = lit > 0.3 ? `0 26px 60px color-mix(in srgb, ${nd.c} 32%, transparent)` : 'var(--shadow-card)';
+        nd.block.style.opacity = 1 - 0.4 * U.clamp(any - lit) * U.p(t, H0 - 0.3, 0.4);
+
+        const pop = U.p(t, s0 + 0.5, 0.5);
+        nd.badge.style.transform = `scale(${pop > 0 ? U.outBack(pop) * (1 + 0.1 * lit) : 0})`;
+        nd.badge.style.background = `color-mix(in srgb, ${nd.c} ${lit * 100}%, var(--surface))`;
+        nd.badge.style.color = lit > 0.5 ? 'var(--on-accent)' : nd.c;
+        U.draw(nd.icon, U.p(t, s0 + 0.6, 0.7));
+
+        const a = U.outCubic(U.p(t, s0 + 0.55, 0.4)), b = U.outCubic(U.p(t, s0 + 0.68, 0.4)), c = U.outCubic(U.p(t, s0 + 0.8, 0.4));
+        [[nd.step, a], [nd.title, b], [nd.text, c]].forEach(([e, v]) => { if (e) { e.style.opacity = v; e.style.transform = `translateY(${(1 - v) * 14}px)`; } });
+      });
+
+      // the marker: appears on the ground, then hops up one block at a time
+      let [mx, my] = ground;
+      for (let k = 0; k < n; k++) {
+        const [tx, ty] = stand(k);
+        const jp = U.inOutCubic(U.p(t, focusStart(k) - 0.15, 0.55));
+        const nx = U.lerp(mx, tx, jp), ny = U.lerp(my, ty, jp) - Math.sin(Math.PI * jp) * 130;
+        mx = jp >= 1 ? tx : nx; my = jp >= 1 ? ty : ny;
+        if (jp > 0 && jp < 1) break;
+        if (jp <= 0) break;
+      }
+      const meOn = U.p(t, H0 - 0.6, 0.35);
+      const land = (() => { for (let k = n - 1; k >= 0; k--) { const q = U.p(t, focusStart(k) + 0.4, 0.3); if (q > 0 && q < 1) return Math.sin(Math.PI * q); } return 0; })();
+      me.style.left = mx + 'px'; me.style.top = my + 'px';
+      me.style.opacity = meOn;
+      me.style.transform = `scale(${meOn > 0 ? (0.5 + 0.5 * U.outBack(meOn)) * (1 + 0.18 * land) : 0}, ${meOn > 0 ? (0.5 + 0.5 * U.outBack(meOn)) * (1 - 0.14 * land) : 0})`;
+
+      // burst at the top
+      const bp = U.p(t, SETTLE - 0.1, 1.3);
+      const [ex, ey] = stand(n - 1);
+      bits.forEach((bit, k) => {
+        const ang = (k / bits.length) * Math.PI * 2 + 0.3, dist = 210 * U.outCubic(bp) * (0.6 + 0.4 * ((k * 7) % 5) / 4);
+        bit.style.left = ex + 30 + Math.cos(ang) * dist + 'px';
+        bit.style.top = ey - 10 + Math.sin(ang) * dist * 0.8 + 'px';
+        bit.style.opacity = bp > 0 ? 1 - U.inOutCubic(bp) : 0;
+        bit.style.transform = `scale(${1 - 0.5 * bp})`;
+      });
+    };
+  },
+});
+</script>
+</body>
+</html>

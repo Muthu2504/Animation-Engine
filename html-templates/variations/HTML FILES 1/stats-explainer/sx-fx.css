@@ -1,0 +1,247 @@
+/* Stats explainer: one number and what it means. Look follows src/components/data/StatCounter.tsx + DeltaBadge.tsx:
+   hero number 192 px bold (display 120 × 1.6), prefix/suffix at 0.62 em in the accent, label 40 px muted, delta pill. */
+.sx-pos { position: absolute; left: 50%; top: 0; width: max-content; transform-origin: 50% 0; display: flex; align-items: center; gap: 72px; }
+.sx-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; font-family: var(--font-heading, var(--font)); }
+.sx-num { position: relative; display: inline-flex; align-items: baseline; font-size: 192px; font-weight: 700; line-height: 1.05;
+  letter-spacing: -.02em; color: var(--ac); white-space: nowrap; font-variant-numeric: tabular-nums; transform-origin: 50% 60%; }
+.sx-aff { font-size: .62em; white-space: pre; }
+.sx-aff.full { font-size: 1em; }
+.sx-n { display: inline-grid; }
+.sx-n > span { grid-area: 1 / 1; }
+.sx-fin { visibility: hidden; }
+.sx-cnt { justify-self: end; }
+.sx-lab { font-family: var(--font); font-size: 40px; font-weight: 500; line-height: 1.3; color: var(--text-muted); max-width: 1280px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.sx-ctx { display: inline-flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 36px; }
+.sx-pill { display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px; border-radius: 14px; white-space: nowrap; font-weight: 700;
+  color: var(--bc); background: color-mix(in srgb, var(--bc) 16%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bc) 35%, transparent); transform-origin: 0 50%; }
+.sx-pill.plain { --bc: var(--text-muted); font-weight: 600; font-family: var(--font); }
+.sx-pill svg { width: .62em; height: .62em; }
+.sx-cl { color: var(--text-muted); font-family: var(--font); font-size: .84em; font-weight: 500; white-space: nowrap; }
+.sx-src { font-family: var(--font); font-size: 22px; letter-spacing: .02em; color: var(--text-muted); margin-top: 2px; }
+.sx-rule { height: 4px; width: 0; border-radius: 2px; background: var(--ac); margin-top: -4px; }
+
+/* Digit Roll */
+.sx-num.roll { align-items: flex-end; }
+.sx-num.roll .sx-aff { line-height: 1.05; padding-bottom: .02em; }
+.sx-dg { display: inline-block; height: 1.05em; overflow: hidden; }
+.sx-dg > span { display: block; }
+.sx-dg i { display: block; height: 1.05em; font-style: normal; }
+/* Mask Wipe */
+.sx-edge { position: absolute; top: 2%; bottom: 2%; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--ac); }
+/* Scale Settle */
+.sx-ghost { position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; pointer-events: none; }
+/* Type Reveal */
+.sx-caret { display: inline-block; position: relative; width: 0; }
+.sx-caret::after { content: ''; position: absolute; left: 3px; top: .12em; height: 1.1em; width: 3px; border-radius: 2px; background: var(--ac); }
+/* Ticker Pulse */
+.sx-ring { position: relative; flex: none; width: 240px; height: 240px; color: var(--ac); }
+.sx-ring svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.sx-ring .ic { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.sx-pulse { position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--ac); }
+
+/* From → To */
+.sx-ft { display: flex; align-items: center; gap: 48px; }
+.sx-old { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; transform-origin: 50% 50%; }
+.sx-old .sx-num { font-size: 120px; }
+.sx-old .sx-lab { font-size: 32px; max-width: 520px; }
+.sx-strike { position: absolute; left: -4%; top: 30%; height: 8px; border-radius: 4px; background: var(--text-muted); width: 0; }
+.sx-arrow { flex: none; color: var(--text-muted); }
+.sx-ft .sx-hero .sx-lab { font-size: 36px; max-width: 760px; }
+
+/* Sequence cards */
+.sx-cards { display: flex; gap: 40px; align-items: stretch; }
+.sx-card { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 12px; padding: 40px 40px 44px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow-card); }
+.sx-card .sx-num { font-size: 120px; transform-origin: 0 60%; }
+.sx-card .sx-lab { font-size: 30px; text-align: left; -webkit-line-clamp: 3; }
+.sx-card .sx-ctx { font-size: 26px; margin-top: 4px; }
+
+/* Compare */
+.sx-cmp-wrap { display: flex; flex-direction: column; align-items: center; gap: 36px; }
+.sx-cmp { display: flex; gap: 88px; align-items: flex-end; padding: 0 40px; border-bottom: 4px solid var(--border); }
+.sx-col { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 340px; }
+.sx-col .sx-num { font-size: 104px; color: var(--text); }
+.sx-col.win .sx-num { color: var(--ac); }
+.sx-bar { width: 180px; border-radius: 18px 18px 0 0; background: color-mix(in srgb, var(--text-muted) 28%, transparent); transform-origin: 50% 100%; }
+.sx-col.win .sx-bar { background: var(--ac); }
+.sx-names { display: flex; gap: 88px; padding: 0 40px; margin-top: -18px; }
+.sx-names .sx-lab { width: 340px; font-size: 32px; color: var(--text); font-weight: 600; }
+
+/* Ratio units */
+.sx-units { display: grid; justify-content: center; align-content: center; flex: none; }
+.sx-u { display: grid; place-items: center; }
+.sx-dot { border-radius: 50%; }
+
+/* Scales: target, range, threshold */
+.sx-scale { position: relative; width: 1300px; height: 150px; margin-top: 30px; font-family: var(--font); }
+.sx-track { position: absolute; left: 0; right: 0; top: 62px; height: 28px; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--text-muted) 18%, transparent); }
+.sx-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 14px; background: var(--ac); }
+.sx-over { position: absolute; top: 0; bottom: 0; width: 0; }
+.sx-mark { position: absolute; top: 44px; height: 64px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--text); }
+.sx-tag { position: absolute; top: 0; font-size: 26px; font-weight: 700; white-space: nowrap; color: var(--text); }
+.sx-tk { position: absolute; top: 108px; font-size: 22px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sx-band { position: absolute; top: 62px; height: 28px; border-radius: 14px; background: var(--ac); }
+.sx-mid { position: absolute; top: 69px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--surface); }
+.sx-zone { position: absolute; top: 62px; height: 28px; }
+.sx-zone:first-of-type { border-radius: 14px 0 0 14px; }
+.sx-zone.last { border-radius: 0 14px 14px 0; }
+.sx-zn { position: absolute; top: 108px; font-size: 24px; font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.sx-zb { position: absolute; top: 22px; font-size: 22px; color: var(--text-muted); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.sx-needle { position: absolute; top: 40px; width: 6px; height: 72px; margin-left: -3px; border-radius: 3px; background: var(--text); }
+.sx-needle::before { content: ''; position: absolute; left: 50%; top: -18px; transform: translateX(-50%); border: 12px solid transparent; border-top: 14px solid var(--text); border-bottom: 0; }
+
+/* the per-variant "Try a use case" links under the guide */
+.sx-try { grid-column: 1 / -1; }
+.sx-try a { display: inline-block; margin: 4px 8px 0 0; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 12px; }
+.sx-try a.on, .sx-try a:hover { border-color: var(--primary); color: var(--primary); }
+.sx-dv { display: inline-flex; align-items: baseline; white-space: pre; font-variant-numeric: tabular-nums; }
+
+/* Hero + Support */
+.sx-sups { display: flex; margin-top: 30px; padding-top: 30px; border-top: 2px solid transparent; }
+.sx-sup { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 52px; max-width: 400px; }
+.sx-sup + .sx-sup { border-left: 2px solid var(--border); }
+.sx-sv { display: inline-flex; align-items: baseline; font-family: var(--font-heading, var(--font)); font-size: 60px; font-weight: 700; line-height: 1.05; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sx-st { font-family: var(--font); font-size: 26px; font-weight: 500; line-height: 1.3; color: var(--text-muted); text-align: center; overflow-wrap: anywhere; }
+/* Hero + Breakdown */
+.sx-bd { width: 1300px; margin-top: 30px; display: flex; flex-direction: column; gap: 26px; }
+.sx-stack { display: flex; height: 40px; border-radius: 20px; overflow: hidden; gap: 4px; background: color-mix(in srgb, var(--text-muted) 14%, transparent); }
+.sx-seg { display: block; height: 100%; width: 0; flex: none; }
+.sx-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 40px; font-family: var(--font); font-size: 26px; }
+.sx-li { display: inline-flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.sx-li i { width: 18px; height: 18px; border-radius: 5px; align-self: center; }
+.sx-li b { font-weight: 600; color: var(--text); }
+.sx-li span { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.sx-li em { font-style: normal; color: var(--text-muted); }
+/* Hero + Trend */
+.sx-spark { margin-top: 18px; }
+.sx-spark .ax { stroke: var(--border); stroke-width: 3; }
+.sx-spark .ln { fill: none; stroke: var(--ac); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.sx-spark .dt { fill: var(--surface); stroke: var(--ac); stroke-width: 5; }
+.sx-spark .dt.last { fill: var(--ac); }
+.sx-spark text { font-family: var(--font); text-anchor: middle; }
+.sx-spark .tv { font-size: 24px; font-weight: 700; fill: var(--text); }
+.sx-spark .tx { font-size: 22px; font-weight: 500; fill: var(--text-muted); }
+/* Hero + Facts */
+.sx-facts { display: flex; flex-direction: column; gap: 30px; width: 700px; padding-left: 64px; border-left: 3px solid var(--border); }
+.sx-fact { display: flex; align-items: flex-start; gap: 22px; }
+.sx-fi { flex: none; width: 44px; height: 44px; margin-top: 6px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font); font-size: 22px; font-weight: 700; color: var(--on-accent, #fff); background: var(--ac); }
+.sx-fact .sx-sv { font-size: 52px; }
+.sx-fact .sx-st { text-align: left; font-size: 30px; color: var(--text); }
+/* Stat Sentence */
+.sx-pos:has(.sx-sent) { flex-direction: column; gap: 30px; }
+.sx-sent { text-wrap: balance; max-width: 1560px; text-align: center; font-family: var(--font-heading, var(--font)); font-size: 84px; font-weight: 800; line-height: 1.18; letter-spacing: -.02em; color: var(--text); }
+.sx-w { display: inline-block; }
+.sx-hl { position: relative; display: inline-block; color: var(--ac); white-space: nowrap; }
+.sx-hn { position: relative; display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+.sx-hn .sx-aff { font-size: 1em; }
+.sx-mk { position: absolute; left: -2%; bottom: .08em; height: .34em; width: 0; border-radius: .08em; background: color-mix(in srgb, var(--secondary) 30%, transparent); }
+.sx-spark .smp { fill: transparent; }
+
+/* charts in the LineGraph look: smooth line, area fade, glow, dashed grid from zero, baseline, dots, end value — plus axis names */
+.sx-chart { margin-top: 18px; }
+.sx-chart .gl { stroke: var(--border); stroke-width: 2; stroke-dasharray: 4 12; stroke-linecap: round; }
+.sx-chart .ax { stroke: var(--border); stroke-width: 4; stroke-linecap: round; }
+.sx-chart text { font-family: var(--font); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.sx-chart .yt { font-size: 20px; font-weight: 500; fill: var(--text-muted); text-anchor: end; }
+.sx-chart .tx { font-size: 24px; font-weight: 500; fill: var(--text-muted); }
+.sx-chart .an { font-size: 22px; font-weight: 600; fill: var(--text-muted); }
+.sx-chart .glow { fill: none; stroke: var(--ac); stroke-width: 24; stroke-linecap: round; opacity: .18; filter: blur(9px); }
+.sx-chart .ln { fill: none; stroke: var(--ac); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.sx-chart .dt { fill: var(--bg); stroke: var(--ac); stroke-width: 4; }
+.sx-chart .dt.last { fill: var(--ac); }
+.sx-chart .tv { font-size: 32px; font-weight: 700; fill: var(--ac); text-anchor: start; }
+.sx-chart .smp { fill: transparent; }
+.sx-wf .wv { font-size: 26px; font-weight: 700; }
+.sx-wf .wc { stroke: var(--text-muted); stroke-width: 2; stroke-dasharray: 4 8; }
+/* Compare: y axis */
+.sx-cmp { position: relative; }
+.sx-col { position: relative; z-index: 1; }
+.sx-yax { position: absolute; left: -96px; right: 0; bottom: 0; pointer-events: none; z-index: 0; }
+.sx-gl { position: absolute; left: 96px; right: 0; height: 0; border-top: 2px dashed color-mix(in srgb, var(--text-muted) 22%, transparent); }
+.sx-yt { position: absolute; left: 0; width: 80px; text-align: right; transform: translateY(50%); font-family: var(--font); font-size: 22px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.sx-yname { position: absolute; left: -58px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap; font-family: var(--font); font-size: 22px; font-weight: 600; color: var(--text-muted); }
+.sx-xname { font-family: var(--font); font-size: 22px; font-weight: 600; color: var(--text-muted); margin-top: -14px; }
+/* scales: x-axis name under the ticks */
+.sx-scale:has(.sx-sname) { height: 190px; }
+.sx-sname { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 22px; font-weight: 600; color: var(--text-muted); }
+
+/* Hero + Facts: a text-only point lines its badge up with the first line */
+.sx-fact:not(:has(.sx-sv)) .sx-fi { margin-top: -2px; }
+/* Donut Share */
+.sx-donut { display: flex; align-items: center; gap: 88px; }
+.sx-donut.one { flex-direction: column; gap: 22px; text-align: center; }
+.sx-dring { position: relative; flex: none; }
+.sx-dring svg { position: absolute; inset: 0; }
+.sx-dring .trk { fill: none; stroke: color-mix(in srgb, var(--text) 6%, transparent); }
+.sx-dring .sl { fill: none; }
+.sx-anc { position: absolute; width: 2px; height: 2px; margin: -1px 0 0 -1px; }
+.sx-ctr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.sx-cv { display: inline-flex; align-items: baseline; font-family: var(--font-heading, var(--font)); font-size: 112px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: var(--ac); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sx-cl2 { font-family: var(--font); font-size: 26px; font-weight: 600; color: var(--text-muted); max-width: 300px; text-align: center; }
+.sx-dside { display: flex; flex-direction: column; gap: 22px; }
+.sx-donut:not(.one) .sx-li { font-size: 32px; gap: 14px; }
+.sx-donut:not(.one) .sx-li i { width: 22px; height: 22px; }
+.sx-donut.one .sx-dside { align-items: center; gap: 14px; }
+/* Gauge */
+.sx-gauge { position: relative; }
+.sx-gauge svg { position: absolute; inset: 0; overflow: visible; }
+.sx-gauge .trk { fill: none; stroke: color-mix(in srgb, var(--text) 7%, transparent); stroke-linecap: round; }
+.sx-gauge .fil { fill: none; stroke-linecap: round; }
+.sx-gauge .kn { fill: var(--text); }
+.sx-gauge .gt { font-family: var(--font); font-size: 24px; font-weight: 500; fill: var(--text-muted); text-anchor: middle; }
+.sx-gnum { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; }
+/* Ranking */
+.sx-rank { display: flex; flex-direction: column; gap: 22px; width: 1400px; font-family: var(--font); }
+.sx-rk { display: grid; grid-template-columns: 56px 340px 1fr 210px; align-items: center; gap: 26px; }
+.sx-rn { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 800; color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 14%, transparent); }
+.sx-rk.lead .sx-rn { background: var(--ac); color: var(--on-accent, #fff); }
+.sx-rl { font-size: 34px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-rt { height: 34px; border-radius: 17px; overflow: hidden; background: color-mix(in srgb, var(--text-muted) 12%, transparent); }
+.sx-rt i { display: block; height: 100%; width: 0; border-radius: 17px; background: color-mix(in srgb, var(--text-muted) 42%, transparent); }
+.sx-rk.lead .sx-rt i { background: var(--ac); }
+.sx-rv { font-family: var(--font-heading, var(--font)); font-size: 40px; font-weight: 700; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sx-rk.lead .sx-rv { color: var(--ac); }
+.sx-rank .sx-xname { align-self: center; }
+/* Size Compare */
+.sx-eqc { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; justify-content: center; font-family: var(--font); font-size: 44px; font-weight: 600; color: var(--text); margin-top: 10px; }
+.sx-eqc b { display: inline-flex; align-items: baseline; font-family: var(--font-heading, var(--font)); font-size: 64px; color: var(--ac); font-variant-numeric: tabular-nums; }
+.sx-eqc small { flex-basis: 100%; font-size: 22px; font-weight: 500; color: var(--text-muted); }
+.sx-eq { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-width: 1300px; margin-top: 6px; }
+.sx-tile { position: relative; width: 150px; height: 96px; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ac) 55%, transparent); }
+.sx-tile span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: color-mix(in srgb, var(--ac) 32%, transparent); }
+/* Rating */
+.sx-of { font-size: .4em; color: var(--text-muted); margin-left: .06em; letter-spacing: 0; }
+.sx-stars { display: flex; gap: 14px; margin: 4px 0 6px; }
+.sx-star { position: relative; width: var(--ss); height: var(--ss); }
+.sx-star svg { position: absolute; left: 0; top: 0; width: var(--ss); height: var(--ss); }
+.sx-star .f { position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden; }
+.sx-star .trk { fill: color-mix(in srgb, var(--text-muted) 22%, transparent); }
+.sx-star .fil { fill: var(--ac); }
+.sx-cnt2 { font-family: var(--font); font-size: 26px; font-weight: 500; color: var(--text-muted); }
+/* Live Counter */
+.sx-live { display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 999px; font-family: var(--font); font-size: 22px; font-weight: 700; letter-spacing: .08em; color: var(--negative); background: color-mix(in srgb, var(--negative) 12%, transparent); }
+.sx-live i { width: 14px; height: 14px; border-radius: 50%; background: var(--negative); }
+
+/* chart: values on the points + the LineGraph callout (ring, dashed guide, card, arrow) */
+.sx-chart .pv { font-size: 22px; font-weight: 700; fill: var(--text); }
+.sx-chart .mg { stroke: var(--ac); stroke-width: 2; stroke-dasharray: 4 8; }
+.sx-chart .mh { fill: color-mix(in srgb, var(--ac) 25%, transparent); }
+.sx-chart .mr { fill: var(--ac); stroke: var(--surface); stroke-width: 4; }
+.sx-chart .mb { fill: var(--surface); stroke: color-mix(in srgb, var(--ac) 35%, transparent); stroke-width: 2; filter: drop-shadow(0 14px 26px color-mix(in srgb, var(--ink) 16%, transparent)); }
+.sx-chart .mv { font-size: 30px; font-weight: 800; fill: var(--ac); text-anchor: start; }
+.sx-chart .ml { font-size: 22px; font-weight: 500; fill: var(--text-muted); text-anchor: start; }
+.sx-chart .ma { fill: none; stroke: var(--ac); stroke-width: 3.5; stroke-linecap: round; }
+.sx-chart .mah { fill: var(--ac); }
+
+/* One Stat: the from-line of a change, the ≈ familiar-size line, compare bars inside the hero column */
+.sx-from { display: inline-flex; align-items: baseline; gap: 16px; font-family: var(--font); font-size: 44px; font-weight: 600; color: var(--text-muted); margin-bottom: -8px; }
+.sx-fw { font-size: .7em; font-weight: 500; }
+.sx-fo { position: relative; font-variant-numeric: tabular-nums; }
+.sx-fo .sx-strike { top: 50%; height: 5px; margin-top: -2px; }
+.sx-eq { font-family: var(--font); font-size: 36px; font-weight: 600; color: var(--text); }
+.sx-eq b { color: var(--ac); font-weight: 800; margin-right: 4px; }
+.sx-one-rank { width: 1300px; margin-top: 30px; text-align: left; }
+.sx-one-rank.nr .sx-rk { grid-template-columns: 340px 1fr 210px; }
+.sx-one-rank.nr .sx-rn { display: none; }
+.sx-hero > .sx-facts { margin-top: 20px; }
